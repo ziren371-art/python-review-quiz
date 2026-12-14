@@ -1,0 +1,4316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 第1–4章复习刷题系统</title>
+<style>
+  :root {
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --card-sub: #F8FAFC;
+    --text: #1E293B;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --primary: #2563EB;
+    --primary-hover: #1D4ED8;
+    --primary-soft: #EFF6FF;
+    --green: #16A34A;
+    --green-soft: #ECFDF5;
+    --red: #DC2626;
+    --red-soft: #FEF2F2;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+    --code-bg: #F1F5F9;
+    --code-text: #0F172A;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0F172A;
+    --card: #1E293B;
+    --card-sub: #273449;
+    --text: #F1F5F9;
+    --text-muted: #94A3B8;
+    --border: #334155;
+    --primary: #3B82F6;
+    --primary-hover: #60A5FA;
+    --primary-soft: rgba(59, 130, 246, 0.16);
+    --green: #22C55E;
+    --green-soft: rgba(34, 197, 94, 0.15);
+    --red: #F87171;
+    --red-soft: rgba(248, 113, 113, 0.15);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.15);
+    --code-bg: #0B1220;
+    --code-text: #E2E8F0;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    transition: background 0.2s, color 0.2s;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    letter-spacing: 0.5px;
+  }
+  .brand h1 {
+    font-size: 17px;
+    margin: 0;
+    font-weight: 700;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  button, select, input {
+    font-family: inherit;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover { background: var(--primary-hover); color: #fff; border-color: var(--primary-hover); }
+  .btn-green {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+  .btn-green:hover { opacity: 0.92; color: #fff; }
+  .btn-amber {
+    background: var(--amber);
+    color: #fff;
+    border-color: var(--amber);
+  }
+  .btn-amber:hover { opacity: 0.92; color: #fff; }
+  .btn-danger {
+    color: var(--red);
+    border-color: rgba(220,38,38,0.35);
+  }
+  .btn-danger:hover { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .container {
+    max-width: 1280px;
+    margin: 18px auto;
+    padding: 0 18px 36px;
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Filter Toolbar */
+  .toolbar {
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .filter-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-right: 2px;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill:hover { border-color: var(--primary); }
+  .pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    font-weight: 600;
+  }
+  .search-input {
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    min-width: 180px;
+    flex: 1;
+    max-width: 260px;
+  }
+  .search-input:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+  .switch-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Question Card */
+  .q-card {
+    padding: 22px 24px;
+  }
+  .q-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .q-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .badge-ch { background: var(--primary-soft); color: var(--primary); }
+  .badge-type { background: var(--card-sub); border: 1px solid var(--border); color: var(--text); }
+  .badge-warn { background: var(--amber-soft); color: var(--amber); }
+  .q-index-text { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+
+  .q-stem {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .q-extra {
+    margin: 6px 0 10px 6px;
+    font-size: 14.5px;
+    color: var(--text);
+  }
+  .q-extra div { margin-bottom: 4px; }
+  pre.code-box {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 10px 0 14px;
+    white-space: pre;
+  }
+  code.inline-code {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92em;
+  }
+
+  /* Options */
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .opt-item {
+    border: 1.5px solid var(--border);
+    background: var(--card-sub);
+    border-radius: 10px;
+    padding: 11px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: all 0.14s;
+    user-select: none;
+  }
+  .opt-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-item.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-item.correct { border-color: var(--green); background: var(--green-soft); }
+  .opt-item.wrong { border-color: var(--red); background: var(--red-soft); }
+  .opt-item.missed { border-color: var(--amber); background: var(--amber-soft); }
+  .opt-key {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+    background: var(--card);
+  }
+  .opt-item.selected .opt-key { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .opt-item.correct .opt-key { background: var(--green); color: #fff; border-color: var(--green); }
+  .opt-item.wrong .opt-key { background: var(--red); color: #fff; border-color: var(--red); }
+  .opt-item.missed .opt-key { background: var(--amber); color: #fff; border-color: var(--amber); }
+  .opt-text { font-size: 14.5px; flex: 1; word-break: break-word; }
+
+  /* Blanks */
+  .blanks-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .blank-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .blank-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    min-width: 140px;
+  }
+  .blank-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--card-sub);
+    color: var(--text);
+    font-family: Consolas, "Microsoft YaHei", monospace;
+    font-size: 14px;
+  }
+  .blank-input:focus { outline: none; border-color: var(--primary); background: var(--card); }
+  .blank-input.ok { border-color: var(--green); background: var(--green-soft); }
+  .blank-input.bad { border-color: var(--red); background: var(--red-soft); }
+  .blank-missing {
+    font-size: 13px;
+    color: var(--amber);
+    background: var(--amber-soft);
+    padding: 7px 12px;
+    border-radius: 8px;
+    flex: 1;
+  }
+
+  /* Code Editor */
+  .code-editor {
+    width: 100%;
+    min-height: 190px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.55;
+    resize: vertical;
+    tab-size: 4;
+    margin: 10px 0;
+  }
+  .code-editor:focus { outline: none; border-color: var(--primary); }
+
+  /* Result & Explanation Box */
+  .result-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 4px solid var(--primary);
+    background: var(--card-sub);
+  }
+  .result-box.ok { border-left-color: var(--green); background: var(--green-soft); }
+  .result-box.bad { border-left-color: var(--red); background: var(--red-soft); }
+  .result-box.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+  .result-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    margin-bottom: 6px;
+  }
+  .result-ans {
+    font-family: Consolas, "Microsoft YaHei", monospace;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+  .result-exp { font-size: 13.5px; color: var(--text); }
+
+  .note-box {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-size: 12.5px;
+  }
+
+  .q-actions {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Sidebar Answer Sheet */
+  .sidebar {
+    padding: 16px;
+    position: sticky;
+    top: 76px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--card-sub);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .stat-val { font-size: 17px; font-weight: 700; color: var(--primary); }
+  .stat-val.green { color: var(--green); }
+  .stat-lbl { font-size: 11.5px; color: var(--text-muted); }
+
+  .sheet-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 8px 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .sheet-btn {
+    height: 32px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--card-sub);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+    position: relative;
+  }
+  .sheet-btn:hover { border-color: var(--primary); }
+  .sheet-btn.current { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .sheet-btn.ok { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+  .sheet-btn.bad { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+  .sheet-btn.fav::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    position: absolute;
+    top: 2px;
+    right: 2px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .shortcuts-tip {
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .empty-state {
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="brand-badge">Python 复习</span>
+    <h1>第 1–4 章复习知识点与复习题刷题系统</h1>
+  </div>
+  <div class="header-actions">
+    <button class="btn" id="btnTheme" title="切换明暗主题">🌙 暗色模式</button>
+    <button class="btn btn-danger" id="btnResetFiltered">重置当前筛选进度</button>
+    <button class="btn btn-danger" id="btnResetAll">清空全部记录</button>
+  </div>
+</header>
+
+<div class="container">
+  <div>
+    <div class="card toolbar">
+      <div class="filter-row" id="modeRow">
+        <span class="filter-label">学习模式：</span>
+        <button class="pill active" data-mode="practice">刷题模式</button>
+        <button class="pill" data-mode="study">背题模式</button>
+        <button class="pill" data-mode="wrong">错题本 (<span id="wrongCount">0</span>)</button>
+        <button class="pill" data-mode="fav">我的收藏 (<span id="favCount">0</span>)</button>
+      </div>
+      <div class="filter-row" id="chapterRow">
+        <span class="filter-label">章节范围：</span>
+        <button class="pill active" data-ch="all">全部章节</button>
+        <button class="pill" data-ch="1">第1章</button>
+        <button class="pill" data-ch="2">第2章</button>
+        <button class="pill" data-ch="3">第3章</button>
+        <button class="pill" data-ch="4">第4章</button>
+      </div>
+      <div class="filter-row" id="typeRow">
+        <span class="filter-label">题型筛选：</span>
+        <button class="pill active" data-type="all">全部题型</button>
+        <button class="pill" data-type="single">单选题</button>
+        <button class="pill" data-type="multi">多选题</button>
+        <button class="pill" data-type="judge">判断题</button>
+        <button class="pill" data-type="fill">填空题</button>
+        <button class="pill" data-type="entry">分录题</button>
+        <button class="pill" data-type="code">程序题</button>
+      </div>
+      <div class="filter-row">
+        <input type="text" class="search-input" id="searchInput" placeholder="搜索题干关键词或题号（如 Q28）...">
+        <label class="switch-label"><input type="checkbox" id="chkShuffle"> 乱序刷题</label>
+        <label class="switch-label"><input type="checkbox" id="chkHideMissing" checked> 隐藏无题干残缺题（3题）</label>
+      </div>
+    </div>
+
+    <div class="card q-card" id="questionArea"></div>
+  </div>
+
+  <aside class="card sidebar">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="statDone">0/0</div>
+        <div class="stat-lbl">当前已做</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val green" id="statRight">0</div>
+        <div class="stat-lbl">答对题数</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statAcc">0%</div>
+        <div class="stat-lbl">正确率</div>
+      </div>
+    </div>
+    <div class="sheet-title">
+      <span>答题卡</span>
+      <span style="font-size:12px;color:var(--text-muted);font-weight:400" id="sheetScope">共 0 题</span>
+    </div>
+    <div class="sheet-grid" id="sheetGrid"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--green)"></i>答对</span>
+      <span><i class="dot" style="background:var(--red)"></i>答错</span>
+      <span><i class="dot" style="background:var(--amber)"></i>已收藏</span>
+      <span><i class="dot" style="background:var(--border)"></i>未做</span>
+    </div>
+    <div class="shortcuts-tip">
+      快捷键：<code>←</code>/<code>→</code> 切题 · <code>1-4</code> 选选项 · <code>Enter</code> 提交 · <code>F</code> 收藏
+    </div>
+  </aside>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    "id": "c1_q2",
+    "chapter": 1,
+    "num": 2,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "已知集合s = {1,2,2,3,3,3}，则len(s)的值是____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "3",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "3",
+        "accept": [
+          "3"
+        ]
+      }
+    ],
+    "explain": "集合会自动去重，s 去重后为 {1, 2, 3}，因此 len(s) 的值为 3。"
+  },
+  {
+    "id": "c1_q3",
+    "chapter": 1,
+    "num": 3,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "已知a=3，b=5，执行表达式a+b*2>10 and 3 in {1,2,3}时，按照给定优先级顺序（算术运算符→集合运算符→成员测试→关系运算符→逻辑运算符），最终的运算结果是____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "True",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "True",
+        "accept": [
+          "True"
+        ]
+      }
+    ],
+    "explain": "先算术：a + b * 2 = 3 + 10 = 13；再成员测试：3 in {1,2,3} 为 True；再关系运算：13 > 10 为 True；最后逻辑运算：True and True 结果为 True。"
+  },
+  {
+    "id": "c1_q4",
+    "chapter": 1,
+    "num": 4,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "已知列表lst = [10,20,30,40,50]，则lst[-2]的值是____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "40",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "40",
+        "accept": [
+          "40"
+        ]
+      }
+    ],
+    "explain": "负索引从列表末尾往前数，-1 表示最后一个元素 50，-2 表示倒数第二个元素 40。"
+  },
+  {
+    "id": "c1_q5",
+    "chapter": 1,
+    "num": 5,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "已知字典d = {'a':1,'b':2}，执行d['c'] = 3后，字典d的长度为____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "3",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "3",
+        "accept": [
+          "3"
+        ]
+      }
+    ],
+    "explain": "字典原本有 2 个键值对，d['c'] = 3 新增了第 3 个键值对，因此 len(d) 为 3。"
+  },
+  {
+    "id": "c1_q6",
+    "chapter": 1,
+    "num": 6,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "表达式10 // 3 + 10 % 3的运算结果是____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "4",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "4",
+        "accept": [
+          "4"
+        ]
+      }
+    ],
+    "explain": "// 为整除（10 // 3 = 3），% 为取余（10 % 3 = 1），两者相加 3 + 1 = 4。"
+  },
+  {
+    "id": "c1_q7",
+    "chapter": 1,
+    "num": 7,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "已知元组t = (1,2,3)，则t + (4,5)的结果是____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "(1, 2, 3, 4, 5)",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "(1, 2, 3, 4, 5)",
+        "accept": [
+          "(1, 2, 3, 4, 5)",
+          "(1,2,3,4,5)"
+        ]
+      }
+    ],
+    "explain": "元组的 + 运算用于拼接两个元组，得到新元组 (1, 2, 3, 4, 5)。"
+  },
+  {
+    "id": "c1_q8",
+    "chapter": 1,
+    "num": 8,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "已知s = \"Hello World\"，下列选项中无法获取到字符'W'的是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "s[6]"
+      },
+      {
+        "key": "B",
+        "text": "s[0:7]"
+      },
+      {
+        "key": "C",
+        "text": "s.split()[1][0]"
+      },
+      {
+        "key": "D",
+        "text": "s[-5]"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "s[0:7] 是切片，返回的是子串 'Hello W'，而不是单个字符 'W'；A（下标6）、C（第2个单词首字母）、D（倒数第5位）均得到 'W'。"
+  },
+  {
+    "id": "c1_q9",
+    "chapter": 1,
+    "num": 9,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "下列关于Python变量的说法，错误的是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "同一个变量可以被反复赋值为不同类型的值"
+      },
+      {
+        "key": "B",
+        "text": "可以使用关键字if作为变量名存储字符串值"
+      },
+      {
+        "key": "C",
+        "text": "变量名区分大小写，例如Age和age是两个不同的变量"
+      },
+      {
+        "key": "D",
+        "text": "变量不需要提前声明类型，赋值时自动确定类型"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "if 是 Python 保留关键字，不能用作变量名；其余 A、C、D 说法均正确。"
+  },
+  {
+    "id": "c1_q10",
+    "chapter": 1,
+    "num": 10,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "下列选项中，符合Python变量命名规则的是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "stu_score"
+      },
+      {
+        "key": "B",
+        "text": "2name"
+      },
+      {
+        "key": "C",
+        "text": "my-name"
+      },
+      {
+        "key": "D",
+        "text": "class"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "变量名只能由字母、数字和下划线组成，不能以数字开头，也不能是关键字。2name 数字开头，my-name 含减号，class 是关键字，只有 stu_score 合法。"
+  },
+  {
+    "id": "c1_q11",
+    "chapter": 1,
+    "num": 11,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "已知a=4，b=2，s={2,4,6,8}，按照给定优先级，表达式a / b - 1 in s and b ** 2 <= a的结果是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "True"
+      },
+      {
+        "key": "B",
+        "text": "2.0"
+      },
+      {
+        "key": "C",
+        "text": "False"
+      },
+      {
+        "key": "D",
+        "text": "4"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "C",
+    "explain": "a / b - 1 = 4 / 2 - 1 = 1.0，1.0 not in {2,4,6,8}，即 1.0 in s 为 False，因此 False and True 结果为 False。"
+  },
+  {
+    "id": "c1_q12",
+    "chapter": 1,
+    "num": 12,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "按照给定优先级，表达式5 % 2 + 3 not in {1,2,3} - {1} and 3 * 2 > 7的结果是?",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "True"
+      },
+      {
+        "key": "B",
+        "text": "2"
+      },
+      {
+        "key": "C",
+        "text": "False"
+      },
+      {
+        "key": "D",
+        "text": "[2,3]"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "C",
+    "explain": "5 % 2 + 3 = 4，{1,2,3} - {1} = {2,3}，4 not in {2,3} 为 True；但 3 * 2 = 6 > 7 为 False；True and False 结果为 False。"
+  },
+  {
+    "id": "c1_q13",
+    "chapter": 1,
+    "num": 13,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "已知s1={1,3,5}，s2={5,7,9}，按照给定优先级，表达式len(s1^s2)*2==8 or 5 in s1&s2的结果是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "4"
+      },
+      {
+        "key": "B",
+        "text": "False"
+      },
+      {
+        "key": "C",
+        "text": "[5]"
+      },
+      {
+        "key": "D",
+        "text": "True"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "D",
+    "explain": "对称差 s1 ^ s2 = {1,3,7,9}，len * 2 == 8 为 True；s1 & s2 = {5}，5 in {5} 为 True；True or True 结果为 True。"
+  },
+  {
+    "id": "c1_q14",
+    "chapter": 1,
+    "num": 14,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "下列Python变量名中，符合命名规则的是?",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "math_score"
+      },
+      {
+        "key": "B",
+        "text": "class"
+      },
+      {
+        "key": "C",
+        "text": "2024score"
+      },
+      {
+        "key": "D",
+        "text": "user-name"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "math_score 符合命名规则；class 是关键字，2024score 以数字开头，user-name 含非法字符 '-'。"
+  },
+  {
+    "id": "c1_q15",
+    "chapter": 1,
+    "num": 15,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "已知语句s='Python3.12'，则变量s的类型是?",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "字符串"
+      },
+      {
+        "key": "B",
+        "text": "列表"
+      },
+      {
+        "key": "C",
+        "text": "浮点数"
+      },
+      {
+        "key": "D",
+        "text": "整数"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "用单引号或双引号括起来的字符序列在 Python 中均为字符串类型（str）。"
+  },
+  {
+    "id": "c1_q16",
+    "chapter": 1,
+    "num": 16,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "下列赋值语句中，会导致语法错误的是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "count = 0"
+      },
+      {
+        "key": "B",
+        "text": "1num = 100"
+      },
+      {
+        "key": "C",
+        "text": "price = 19.9"
+      },
+      {
+        "key": "D",
+        "text": "goods = \"笔记本\""
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "1num 以数字开头，违反 Python 标识符命名规则，会导致 SyntaxError 语法错误。"
+  },
+  {
+    "id": "c1_q17",
+    "chapter": 1,
+    "num": 17,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "下列选项中，属于Python合法字符串变量赋值的是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "age = 20.5"
+      },
+      {
+        "key": "B",
+        "text": "1name = '李华'"
+      },
+      {
+        "key": "C",
+        "text": "if = '考试'"
+      },
+      {
+        "key": "D",
+        "text": "stu_id = \"2024001\""
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "D",
+    "explain": "age = 20.5 是浮点数，1name 数字开头非法，if 是关键字，只有 stu_id = \"2024001\" 是合法的字符串赋值。"
+  },
+  {
+    "id": "c1_q18",
+    "chapter": 1,
+    "num": 18,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "执行语句a='123'后，变量a的数据类型是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "布尔值 (bool)"
+      },
+      {
+        "key": "B",
+        "text": "浮点数 (float)"
+      },
+      {
+        "key": "C",
+        "text": "字符串 (str)"
+      },
+      {
+        "key": "D",
+        "text": "整数 (int)"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "C",
+    "explain": "'123' 带有单引号，因此是字符串类型（str），而非整数。"
+  },
+  {
+    "id": "c1_q19",
+    "chapter": 1,
+    "num": 19,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "按照给定的运算符优先级（算术运算符→集合运算符→成员测试→关系运算符→逻辑运算符），表达式3 + 2 * 2 in {1,2,3} & {2,3,4} or 10 // 3 == 3的结果是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "0"
+      },
+      {
+        "key": "B",
+        "text": "1"
+      },
+      {
+        "key": "C",
+        "text": "True"
+      },
+      {
+        "key": "D",
+        "text": "False"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "C",
+    "explain": "3 + 2 * 2 = 7，{1,2,3} & {2,3,4} = {2,3}，7 in {2,3} 为 False；10 // 3 == 3 为 True；False or True 结果为 True。"
+  },
+  {
+    "id": "c1_q20",
+    "chapter": 1,
+    "num": 20,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "已知s1={2,4,6}，s2={4,6,8}，按照给定优先级，表达式len(s1&s2)+1==3 or 10 in s1|s2的结果是True。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "s1 & s2 = {4, 6}，len({4,6}) + 1 = 3 == 3 为 True，经 or 短路后整个表达式结果为 True，故判断为对。"
+  },
+  {
+    "id": "c1_q23",
+    "chapter": 1,
+    "num": 23,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在Python中，变量名可以包含字母、数字、下划线，且顺序没有限制，放在任意位置都合法。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。变量名不能以数字开头（如 1abc 非法），并非顺序没有限制。"
+  },
+  {
+    "id": "c1_q24",
+    "chapter": 1,
+    "num": 24,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "按照给定优先级，成员测试运算的执行顺序晚于关系运算符。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。按题库给定顺序（算术→集合→成员测试→关系→逻辑），成员测试早于关系运算符执行（Python 实际语法中两者同级且左结合）。"
+  },
+  {
+    "id": "c1_q25",
+    "chapter": 1,
+    "num": 25,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "Python中可以使用关键字作为字符串类型变量的名字。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。Python 关键字（如 if、for、class）无论存储何种数据类型都不能作为变量名。"
+  },
+  {
+    "id": "c1_q26",
+    "chapter": 1,
+    "num": 26,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "语句num='123'定义的变量num是整数类型。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。'123' 有引号包裹，属于字符串类型（str），不是整数类型（int）。"
+  },
+  {
+    "id": "c1_q27",
+    "chapter": 1,
+    "num": 27,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "Python中变量的类型在第一次赋值后就固定不变，后续不能再赋值为其他类型的值。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。Python 是动态类型语言，同一个变量可以随时重新赋值为其他类型的值。"
+  },
+  {
+    "id": "c1_q28",
+    "chapter": 1,
+    "num": 28,
+    "type_cn": "分录题",
+    "type": "entry",
+    "stem": "生产线产量统计与达标判断：某车间有3台设备，设备编号存放在元组中，产量存放在列表中，配置字典中保存了目标产量和折算系数。程序需要计算折算后的总产量、取最后一台设备的编号，并判断是否达标。请结合上述问题描述补全下面程序中的3个空格。",
+    "stem_extra": [],
+    "code_blocks": [
+      "line_cfg = {\"code\": (\"M01\", \"M02\", \"M03\"), \"target\": 500, \"w\": 0.95}\noutputs = [180, 210, 160]\ntotal = sum(outputs) * _①_     # 折算后的总产量\nlast_code = _②_                # 取最后一台设备的编号\nok = \"达标\" if _③_ else \"未达标\"\nprint(line_cfg[\"code\"], last_code, total, ok)"
+    ],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "① line_cfg[\"w\"]　② line_cfg[\"code\"][-1]　③ total >= line_cfg[\"target\"]",
+    "blanks": [
+      {
+        "label": "空①（折算系数）",
+        "ans": "line_cfg[\"w\"]",
+        "accept": [
+          "line_cfg[\"w\"]",
+          "line_cfg['w']"
+        ]
+      },
+      {
+        "label": "空②（最后一台编号）",
+        "ans": "line_cfg[\"code\"][-1]",
+        "accept": [
+          "line_cfg[\"code\"][-1]",
+          "line_cfg['code'][-1]",
+          "line_cfg[\"code\"][2]",
+          "line_cfg['code'][2]"
+        ]
+      },
+      {
+        "label": "空③（是否达标条件）",
+        "ans": "total >= line_cfg[\"target\"]",
+        "accept": [
+          "total >= line_cfg[\"target\"]",
+          "total >= line_cfg['target']",
+          "line_cfg[\"target\"] <= total",
+          "line_cfg['target'] <= total"
+        ]
+      }
+    ],
+    "explain": "① 从配置字典 line_cfg 中取键 \"w\" 对应折算系数；② 取键 \"code\" 元组的最后一个元素可用索引 [-1]（或 [2]）；③ 折算总产量 total 达到或超过 target 即达标，写作 total >= line_cfg[\"target\"]。"
+  },
+  {
+    "id": "c1_q29",
+    "chapter": 1,
+    "num": 29,
+    "type_cn": "分录题",
+    "type": "entry",
+    "stem": "某工程项目采集了3个温度传感器的读数，配置字典中保存了传感器编号元组、校准系数和报警上限。程序需要完成数据校准、取第一个传感器编号，并判断平均温度是否超限。请结合上述问题描述补全下面程序中的3个空格。",
+    "stem_extra": [],
+    "code_blocks": [
+      "cfg = {\"ids\": (\"T1\", \"T2\", \"T3\"), \"k\": 1.05, \"limit\": 80}\ndata = [75, 82, 78]\navg = sum(data) / len(data) * _①_"
+    ],
+    "options": [],
+    "notes": [
+      "【截图不完整 · 待回源核对】截图第1章-p9/p10均止于 avg = sum(data)/len(data)*_①_，其后代码未入镜；后续行仅露出顶部笔画，不可辨认，未补写。"
+    ],
+    "status": "partial",
+    "answer": "① cfg[\"k\"]　②、③ 【截图缺失，待补】",
+    "blanks": [
+      {
+        "label": "空①（校准系数）",
+        "ans": "cfg[\"k\"]",
+        "accept": [
+          "cfg[\"k\"]",
+          "cfg['k']"
+        ]
+      },
+      {
+        "label": "空②（截图缺失）",
+        "ans": null,
+        "accept": []
+      },
+      {
+        "label": "空③（截图缺失）",
+        "ans": null,
+        "accept": []
+      }
+    ],
+    "explain": "① 可见部分明确是平均温度乘以校准系数 cfg[\"k\"]；②③ 所在代码行在原题截图中未入镜，无法确定变量名与精确语句。参考思路：取首个传感器编号为 cfg[\"ids\"][0]，判断是否超限为 avg > cfg[\"limit\"]。"
+  },
+  {
+    "id": "c2_q1",
+    "chapter": 2,
+    "num": 1,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下Python代码执行后，输出结果是（　）`s = 0 for i in range(10): if i % 3 == 0: s += i print(s)`",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "45"
+      },
+      {
+        "key": "B",
+        "text": "18"
+      },
+      {
+        "key": "C",
+        "text": "27"
+      },
+      {
+        "key": "D",
+        "text": "9"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "range(10) 为 0~9，能被 3 整除的数有 0、3、6、9，累加和为 0 + 3 + 6 + 9 = 18。",
+    "inline_code": "s = 0 for i in range(10): if i % 3 == 0: s += i print(s)"
+  },
+  {
+    "id": "c2_q2",
+    "chapter": 2,
+    "num": 2,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下Python代码执行后，输出结果是（　）`count = 0 for i in range(3): for j in range(2): count += 1 print(count)`",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "9"
+      },
+      {
+        "key": "B",
+        "text": "3"
+      },
+      {
+        "key": "C",
+        "text": "5"
+      },
+      {
+        "key": "D",
+        "text": "6"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "D",
+    "explain": "外层循环执行 3 次（i=0,1,2），内层循环每次执行 2 次（j=0,1），count 共自增 3 × 2 = 6 次。",
+    "inline_code": "count = 0 for i in range(3): for j in range(2): count += 1 print(count)"
+  },
+  {
+    "id": "c2_q10",
+    "chapter": 2,
+    "num": 10,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "【截图缺失，待补】"
+      },
+      {
+        "key": "B",
+        "text": "【截图缺失，待补】"
+      },
+      {
+        "key": "C",
+        "text": "24"
+      },
+      {
+        "key": "D",
+        "text": "12"
+      }
+    ],
+    "notes": [
+      "【截图不完整 · 待回源核对】截图第2章-p5顶部仅见Q10的C项“24”与D项“12”，题干、题号及A、B两项均未入镜；题型按“一.单选题（共13题）”题序暂记，未补写题干。"
+    ],
+    "status": "missing_stem",
+    "answer": "【原题题干及 A/B 项缺失，待补】",
+    "explain": "原文档仅存选项 C（24）和 D（12），题干与代码均未入镜，无法确定答案。"
+  },
+  {
+    "id": "c2_q11",
+    "chapter": 2,
+    "num": 11,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下Python代码执行后，输出结果是（　）`for i in range(1, 6): if i == 3: continue print(i, end=' ')`",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "1 2 4 5"
+      },
+      {
+        "key": "B",
+        "text": "1 2"
+      },
+      {
+        "key": "C",
+        "text": "1 2 3"
+      },
+      {
+        "key": "D",
+        "text": "1 2 3 4 5"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "i 遍历 1 到 5，当 i == 3 时执行 continue 跳过本次打印，故输出 1 2 4 5。",
+    "inline_code": "for i in range(1, 6): if i == 3: continue print(i, end=' ')"
+  },
+  {
+    "id": "c2_q12",
+    "chapter": 2,
+    "num": 12,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下Python代码执行后，输出结果是（　）`s = 0 for i in range(1, 10): if i == 6: break if i % 2 == 0: continue s += i print(s)`",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "9"
+      },
+      {
+        "key": "B",
+        "text": "25"
+      },
+      {
+        "key": "C",
+        "text": "15"
+      },
+      {
+        "key": "D",
+        "text": "12"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "i=1 累加得 1；i=2 跳过；i=3 累加得 4；i=4 跳过；i=5 累加得 9；i=6 时 break 结束循环，输出 9。",
+    "inline_code": "s = 0 for i in range(1, 10): if i == 6: break if i % 2 == 0: continue s += i print(s)"
+  },
+  {
+    "id": "c2_q13",
+    "chapter": 2,
+    "num": 13,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下Python代码执行后，输出结果是（　）`for i in range(1, 4): for j in range(1, 4): if i + j == 4: print(i, j)`",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "1 3\\n2 2\\n3 1"
+      },
+      {
+        "key": "B",
+        "text": "1 3\\n2 2"
+      },
+      {
+        "key": "C",
+        "text": "1 1\\n2 2\\n3 3"
+      },
+      {
+        "key": "D",
+        "text": "3 1\\n2 2\\n1 3"
+      }
+    ],
+    "notes": [
+      "【校订说明】四个选项中的 \\n 为截图中原样显示的字面量（反斜杠+n），非换行，按原样保留。"
+    ],
+    "status": "complete",
+    "answer": "A",
+    "explain": "外层 i 依次取 1、2、3，内层 j 依次取 1、2、3。满足 i + j == 4 的组合按顺序为 (1, 3)、(2, 2)、(3, 1)，每次 print 换行输出。",
+    "inline_code": "for i in range(1, 4): for j in range(1, 4): if i + j == 4: print(i, j)"
+  },
+  {
+    "id": "c2_q14",
+    "chapter": 2,
+    "num": 14,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "`for`循环和`while`循环都可以与`else`子句配合使用，当循环因条件不满足而正常结束时执行`else`子句，若循环被`break`终止则不执行。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。Python 中 for...else 和 while...else 的规则是：循环正常结束（未被 break 打断）时执行 else 子句。"
+  },
+  {
+    "id": "c2_q15",
+    "chapter": 2,
+    "num": 15,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在循环体中执行`continue`语句后，会跳过本次循环中剩余的语句，直接进入下一次循环。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。continue 只结束当前这一轮循环体的剩余代码，直接进入下一轮循环。"
+  },
+  {
+    "id": "c2_q16",
+    "chapter": 2,
+    "num": 16,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "以下代码段执行后，变量`i`的值为10：`for i in range(10): if i == 5: break`",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。当 i == 5 时执行 break 跳出循环，此时循环变量 i 保持为 5，不会变成 10。"
+  },
+  {
+    "id": "c2_q17",
+    "chapter": 2,
+    "num": 17,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在Python中，`break`语句只能用于`for`循环，不能用于`while`循环。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。break 语句既可用于 for 循环，也可用于 while 循环。"
+  },
+  {
+    "id": "c2_q18",
+    "chapter": 2,
+    "num": 18,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在嵌套循环中，内层循环执行`break`语句时，会同时终止内层循环和外层循环。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。在嵌套循环中，break 默认只能跳出它所在的当前最内层循环，不会终止外层循环。"
+  },
+  {
+    "id": "c2_q23",
+    "chapter": 2,
+    "num": 23,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在Python中，嵌套循环的内层循环和外层循环可以使用相同的循环变量名，程序不会报错，但内层循环变量会覆盖外层循环变量的值。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。Python 语法允许内外层使用同名循环变量且不报错，但内层每次迭代都会改写该变量，从而覆盖外层当前值。"
+  },
+  {
+    "id": "c2_q24",
+    "chapter": 2,
+    "num": 24,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "以下Python代码执行后，输出结果是____。`for i in range(1, 6): if i == 4: break print(i, end=' ')`",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "1 2 3",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "1 2 3",
+        "accept": [
+          "1 2 3"
+        ]
+      }
+    ],
+    "explain": "i 依次为 1、2、3 时打印（空格分隔）；当 i == 4 时触发 break 结束循环，故输出 1 2 3。",
+    "inline_code": "for i in range(1, 6): if i == 4: break print(i, end=' ')"
+  },
+  {
+    "id": "c2_q25",
+    "chapter": 2,
+    "num": 25,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "阅读以下Python代码：`s = 0 for i in range(1, 6): if i % 2 == 0: continue s += i print(s)`程序运行后的输出结果是____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "9",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "9",
+        "accept": [
+          "9"
+        ]
+      }
+    ],
+    "explain": "遇到偶数 continue 跳过，只累加 1~5 中的奇数 1 + 3 + 5 = 9。",
+    "inline_code": "s = 0 for i in range(1, 6): if i % 2 == 0: continue s += i print(s)"
+  },
+  {
+    "id": "c2_q26",
+    "chapter": 2,
+    "num": 26,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "以下Python程序用于统计1到20之间能被3整除但不能被5整除的整数个数：`count = 0 for i in range(1, 21): if i % 3 == 0: if i % 5 != 0: count += 1 print(count)`输出结果为____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "5",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "5",
+        "accept": [
+          "5"
+        ]
+      }
+    ],
+    "explain": "1~20 中能被 3 整除的有 3、6、9、12、15、18 共 6 个，排除能被 5 整除的 15 后还剩 5 个。",
+    "inline_code": "count = 0 for i in range(1, 21): if i % 3 == 0: if i % 5 != 0: count += 1 print(count)"
+  },
+  {
+    "id": "c2_q27",
+    "chapter": 2,
+    "num": 27,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "在Python中，执行`for i in range(1,10)`循环时，如果循环体内执行了`break`语句，则循环会立即终止，此时变量`i`的值为进入循环体时被赋予的值。若程序如下：`for i in range(1, 10): if i == 5: break print(i)`输出结果为____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "5",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "5",
+        "accept": [
+          "5"
+        ]
+      }
+    ],
+    "explain": "当 i == 5 时执行 break 终止循环，循环外 print(i) 输出 5。",
+    "inline_code": "for i in range(1,10)"
+  },
+  {
+    "id": "c2_q28",
+    "chapter": 2,
+    "num": 28,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "以下Python代码执行后，输出结果是____。`count = 0 for i in range(4): for j in range(3): count += 1 print(count)`",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "12",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "12",
+        "accept": [
+          "12"
+        ]
+      }
+    ],
+    "explain": "外层循环 4 次 × 内层循环 3 次 = 12，最终 count 为 12。",
+    "inline_code": "count = 0 for i in range(4): for j in range(3): count += 1 print(count)"
+  },
+  {
+    "id": "c2_q32",
+    "chapter": 2,
+    "num": 32,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "以下Python代码执行后，输出结果是____。`for i in range(1, 6): if i == 3: continue print(i, end=' ')`",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "1 2 4 5",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "1 2 4 5",
+        "accept": [
+          "1 2 4 5"
+        ]
+      }
+    ],
+    "explain": "range(1, 6) 为 1~5，i == 3 时跳过打印，其余用空格连接输出 1 2 4 5。",
+    "inline_code": "for i in range(1, 6): if i == 3: continue print(i, end=' ')"
+  },
+  {
+    "id": "c2_q33",
+    "chapter": 2,
+    "num": 33,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "以下Python代码执行后，输出结果是____。`s = 0 for i in range(1, 6): if i % 2 == 1: s += i print(s)`",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "9",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "9",
+        "accept": [
+          "9"
+        ]
+      }
+    ],
+    "explain": "i % 2 == 1 筛选 1~5 中的奇数（1, 3, 5），求和得 9。",
+    "inline_code": "s = 0 for i in range(1, 6): if i % 2 == 1: s += i print(s)"
+  },
+  {
+    "id": "c2_q34",
+    "chapter": 2,
+    "num": 34,
+    "type_cn": "分录题",
+    "type": "entry",
+    "stem": "注塑机温度监测中的超限统计：某注塑车间在设备上安装了温度采集模块，一次采集得到一组温度样本（单位：℃）。系统需要统计温度超过报警阈值的样本个数，并记录首次超限时的采样序号（从0开始编号；若从未超限则输出-1）。结合上述问题描述补全下面程序中的3个空格。",
+    "stem_extra": [],
+    "code_blocks": [
+      "data = [65, 72, 68, 85, 90, 78, 95]\nlimit = 80\ncount = 0\nfirst = -1\nfor i in range(len(data)):\n    if _①_:\n        count += 1\n        if _②_:\n            first = _③_\nprint(\"超限次数:\", count, \"首次超限位置:\", first)"
+    ],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "① data[i] > limit　② first == -1　③ i",
+    "blanks": [
+      {
+        "label": "空①（判断超限）",
+        "ans": "data[i] > limit",
+        "accept": [
+          "data[i] > limit",
+          "limit < data[i]"
+        ]
+      },
+      {
+        "label": "空②（判断是否首次超限）",
+        "ans": "first == -1",
+        "accept": [
+          "first == -1",
+          "-1 == first",
+          "first < 0"
+        ]
+      },
+      {
+        "label": "空③（记录采样序号）",
+        "ans": "i",
+        "accept": [
+          "i"
+        ]
+      }
+    ],
+    "explain": "① 当前采样温度 data[i] 超过阈值 limit 时记为超限；② 若 first 仍为初始值 -1，说明是第一次超限；③ 记录当前从 0 开始的索引 i。"
+  },
+  {
+    "id": "c2_q36",
+    "chapter": 2,
+    "num": 36,
+    "type_cn": "分录题",
+    "type": "entry",
+    "stem": "",
+    "stem_extra": [],
+    "code_blocks": [
+      "level = 0\ncount = 0\nwhile _①_:\n    level = level + 5\n    _②_\nprint(\"注水次数:\", count)\nprint(\"最终液位:\", _③_)"
+    ],
+    "options": [],
+    "notes": [
+      "【截图不完整 · 待回源核对】截图第2章-p13顶部仅见该题代码后段（自 level = 0 起，含第1–3空），题干、题号与程序前半段在p12→p13翻页接缝处被裁掉，未补写；题型按“四.分录题（共3题）”题序暂记。"
+    ],
+    "status": "partial",
+    "answer": "① 【题干与目标变量缺失，待补】　② count += 1　③ level",
+    "blanks": [
+      {
+        "label": "空①（截图缺失）",
+        "ans": null,
+        "accept": []
+      },
+      {
+        "label": "空②（注水次数自增）",
+        "ans": "count += 1",
+        "accept": [
+          "count += 1",
+          "count = count + 1"
+        ]
+      },
+      {
+        "label": "空③（最终液位变量）",
+        "ans": "level",
+        "accept": [
+          "level"
+        ]
+      }
+    ],
+    "explain": "题干与前半段程序缺失，无法确认第①空的目标液位变量名或常量（通常形如 level < target）；第②空每次注水让计数 count 加 1（count += 1）；第③空打印最终液位变量 level。"
+  },
+  {
+    "id": "c2_q37",
+    "chapter": 2,
+    "num": 37,
+    "type_cn": "程序题",
+    "type": "code",
+    "stem": "光伏电站组串发电效率统计：某光伏电站运维系统需按日统计各逆变器组串的发电情况。已知当地当日有效光照按4小时计，组串效率=发电量÷(装机容量×4)。运维人员据此筛选效率偏低的组串并安排检修。请根据上述问题描述，编写程序，满足如下功能要求：",
+    "stem_extra": [
+      "①用字典保存各组串数据，键为编号，值为[装机容量，发电量]；",
+      "②累加得到全站总发电量；",
+      "③将效率小于0.7的组串记为异常，编号与效率存入列表；",
+      "④用while循环逐条输出异常清单；",
+      "⑤输出异常组数，以及单位容量发电量最高（发电量÷容量最大）的组串编号。"
+    ],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "见下方最简参考代码",
+    "code": "strings = {\"S1\": [10, 32], \"S2\": [12, 30], \"S3\": [8, 28], \"S4\": [15, 36]}\n\ntotal = 0\nabnormal = []\nbest_id, best_unit = \"\", 0\n\nfor k, (cap, gen) in strings.items():\n    total += gen\n    eff = gen / (cap * 4)\n    if eff < 0.7:\n        abnormal.append((k, eff))\n    if gen / cap > best_unit:\n        best_unit = gen / cap\n        best_id = k\n\nprint(\"全站总发电量:\", total)\ni = 0\nwhile i < len(abnormal):\n    print(f\"异常组串: {abnormal[i][0]}, 效率: {abnormal[i][1]:.2f}\")\n    i += 1\nprint(\"异常组数:\", len(abnormal))\nprint(\"单位容量发电量最高组串:\", best_id)",
+    "sample_io": "示例输出：\n全站总发电量: 126\n异常组串: S2, 效率: 0.62\n异常组串: S4, 效率: 0.60\n异常组数: 2\n单位容量发电量最高组串: S3",
+    "explain": "一次遍历字典同时完成三件事：累加发电量、计算组串效率并筛选小于 0.7 的异常项、打擂台求单位容量发电量最高组串；最后按要求用 while 循环输出异常清单。"
+  },
+  {
+    "id": "c2_q38",
+    "chapter": 2,
+    "num": 38,
+    "type_cn": "程序题",
+    "type": "code",
+    "stem": "供水管网节点压力偏差监测：某城市供水管网设置3个压力监测节点，每个节点有设计压力与实际压力（单位MPa）。运维系统按偏差率判断管网运行是否异常：其中偏差率=(实测压力-设计压力)÷设计压力×100%，当偏差率超过+10%或低于-10%的节点需立即上报调度中心。请根据上述问题描述，编写程序，满足如下功能要求：",
+    "stem_extra": [
+      "①用字典保存节点数据，键为编号，值为[设计压力，实测压力]；",
+      "②遍历字典计算每个节点的偏差率，累加求全站平均偏差率；",
+      "③报警节点编号存入列表；",
+      "④用while循环逐条输出报警清单（编号+偏差率)；",
+      "⑤最后输出报警节点个数。"
+    ],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "见下方最简参考代码",
+    "code": "nodes = {\"P1\": [0.40, 0.46], \"P2\": [0.50, 0.48], \"P3\": [0.45, 0.38]}\n\ntotal_rate = 0\nalarms = []\nrates = {}\n\nfor k, (design, real) in nodes.items():\n    rate = (real - design) / design * 100\n    rates[k] = rate\n    total_rate += rate\n    if rate > 10 or rate < -10:\n        alarms.append(k)\n\nprint(f\"全站平均偏差率: {total_rate / len(nodes):.2f}%\")\ni = 0\nwhile i < len(alarms):\n    nid = alarms[i]\n    print(f\"报警节点: {nid}, 偏差率: {rates[nid]:.2f}%\")\n    i += 1\nprint(\"报警节点个数:\", len(alarms))",
+    "sample_io": "示例输出：\n全站平均偏差率: -1.52%\n报警节点: P1, 偏差率: 15.00%\n报警节点: P3, 偏差率: -15.56%\n报警节点个数: 2",
+    "explain": "先遍历节点字典计算并保存每个节点的偏差率，累加求平均偏差率，同时将超过 ±10% 的节点编号存入 alarms；再用 while 循环逐条打印报警清单与偏差率。"
+  },
+  {
+    "id": "c3_q1",
+    "chapter": 3,
+    "num": 1,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [
+      "【截图不完整 · 待回源核对】仅p2顶部可见选项B“错”；题干、题号及A项均未入镜，题型按题序暂记判断题，未补写。"
+    ],
+    "status": "missing_stem",
+    "answer": "【原题题干缺失，待补】",
+    "explain": "原文档仅见选项 A/B，题干在截图中未入镜，无法作答。"
+  },
+  {
+    "id": "c3_q2",
+    "chapter": 3,
+    "num": 2,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在 Python 中，`len` 可以作为参数传递给其他函数，例如 `list(map(len,['ab','c']))` 的结果为 `[2,1]`。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。Python 中函数是一等对象，len 可作为实参传给 map，分别求 'ab' 和 'c' 的长度得到 [2, 1]。"
+  },
+  {
+    "id": "c3_q3",
+    "chapter": 3,
+    "num": 3,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在 Python 函数调用中，位置实参可以出现在关键字实参之后。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。函数调用时位置实参必须写在关键字实参之前，否则会报 SyntaxError。"
+  },
+  {
+    "id": "c3_q4",
+    "chapter": 3,
+    "num": 4,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在 Python 中，调用 `sorted([3,1,2])` 时，列表对象会作为实参传递给 `sorted` 函数，函数返回一个新的已排序列表，原列表不会被修改。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。sorted() 返回新的排序列表，不会原地修改原列表（区别于 list.sort()）。"
+  },
+  {
+    "id": "c3_q5",
+    "chapter": 3,
+    "num": 5,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在 Python 中，定义函数 `def f(x=[]):x.append(1);return x` 后，连续调用 `f()` 两次，第二次调用返回的列表长度为2。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。默认参数 x=[] 只在函数定义时创建一次，第 1 次调用返回 [1]，第 2 次调用返回 [1, 1]，长度为 2。"
+  },
+  {
+    "id": "c3_q6",
+    "chapter": 3,
+    "num": 6,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "表达式 `eval('1 + 2 * 3')` 的值为9。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。按乘除优先于加减的规则，1 + 2 * 3 = 1 + 6 = 7，不是 9。"
+  },
+  {
+    "id": "c3_q7",
+    "chapter": 3,
+    "num": 7,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在函数定义中，*args 会把接收到的多个位置实参打包成一个元组。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。形参中的 *args 会将传入的多个位置实参打包为一个元组（tuple）。"
+  },
+  {
+    "id": "c3_q8",
+    "chapter": 3,
+    "num": 8,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在 Python 中，`zip(*[[1,2], [3,4]])` 的结果是一个迭代器，转换为列表后为 `[(1, 3), (2, 4)]`。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。*[[1,2], [3,4]] 将二维列表解包为 [1,2] 和 [3,4] 两个参数传给 zip，按列配对后转列表为 [(1, 3), (2, 4)]。"
+  },
+  {
+    "id": "c3_q9",
+    "chapter": 3,
+    "num": 9,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "Python 函数的默认参数值在每次调用函数时都会重新计算。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。Python 函数的默认参数只在函数定义（def 执行）时求值一次，而不是每次调用重新计算。"
+  },
+  {
+    "id": "c3_q10",
+    "chapter": 3,
+    "num": 10,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "表达式 `list(map(lambda x: x ** 2, [1, 2, 3]))` 的值为 `[1, 4, 9]`。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。lambda x: x ** 2 对 [1, 2, 3] 逐项平方，转为列表后正是 [1, 4, 9]。"
+  },
+  {
+    "id": "c3_q11",
+    "chapter": 3,
+    "num": 11,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下代码的输出结果是：",
+    "stem_extra": [
+      "x, y = 1, 2"
+    ],
+    "code_blocks": [
+      "def f(a, b):\n    a, b = b, a\n\ndef g(lst):\n    lst[0], lst[1] = lst[1], lst[0]\n\nx, y = 1, 2\nf(x, y)\nlst = [1, 2]\ng(lst)\nprint(x, y, lst)"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "2 1 [1, 2]"
+      },
+      {
+        "key": "B",
+        "text": "1 2 [1, 2]"
+      },
+      {
+        "key": "C",
+        "text": "1 2 [2, 1]"
+      },
+      {
+        "key": "D",
+        "text": "2 1 [2, 1]"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "C",
+    "explain": "f(x, y) 内部只是重新绑定局部变量 a、b，不影响外部不可变整数 x、y（仍为 1, 2）；g(lst) 原地交换列表元素，因此 lst 变为 [2, 1]。"
+  },
+  {
+    "id": "c3_q12",
+    "chapter": 3,
+    "num": 12,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下关于 Python 函数中 *args 和 **kwargs 的说法，正确的是：",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "*args 和 **kwargs 都只能收集关键字参数"
+      },
+      {
+        "key": "B",
+        "text": "*args 收集关键字参数为字典，**kwargs 收集位置参数为元组"
+      },
+      {
+        "key": "C",
+        "text": "*args 和 **kwargs 都只能收集位置参数"
+      },
+      {
+        "key": "D",
+        "text": "*args 收集位置参数为元组，**kwargs 收集关键字参数为字典"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "D",
+    "explain": "*args 收集多余的位置实参打包为元组，**kwargs 收集多余的关键字实参打包为字典。"
+  },
+  {
+    "id": "c3_q13",
+    "chapter": 3,
+    "num": 13,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下哪个内置函数可以将可迭代对象中的元素按指定函数处理后返回一个迭代器？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "map()"
+      },
+      {
+        "key": "B",
+        "text": "reduce()"
+      },
+      {
+        "key": "C",
+        "text": "zip()"
+      },
+      {
+        "key": "D",
+        "text": "filter()"
+      }
+    ],
+    "notes": [
+      "【校订说明】OCR识别漏行；题干与A–D四项均据p5截图补全。"
+    ],
+    "status": "complete",
+    "answer": "A",
+    "explain": "map(func, iterable) 按指定函数处理每个元素并返回迭代器；filter 是过滤，zip 是打包，reduce 在 functools 模块中且非内置函数。"
+  },
+  {
+    "id": "c3_q14",
+    "chapter": 3,
+    "num": 14,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下关于 Python 函数参数传递的说法，正确的是：",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "Python 函数参数传递方式取决于是否使用默认参数"
+      },
+      {
+        "key": "B",
+        "text": "对于可变对象，函数内修改其内容会影响实参；对于不可变对象，重新赋值不会影响实参"
+      },
+      {
+        "key": "C",
+        "text": "Python 中所有参数都是按引用传递，函数内修改形参一定会影响实参"
+      },
+      {
+        "key": "D",
+        "text": "Python 中所有参数都是按值传递，函数内修改形参不会影响实参"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "Python 采用对象引用传递：对可变对象原地修改会影响实参；对不可变对象（或形参重新赋值）不会影响实参。"
+  },
+  {
+    "id": "c3_q18",
+    "chapter": 3,
+    "num": 18,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下代码的输出结果是：",
+    "stem_extra": [],
+    "code_blocks": [
+      "def f(x, y, z):\n    return x + y * z\nprint(f(2, z=3, y=4))"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "14"
+      },
+      {
+        "key": "B",
+        "text": "18"
+      },
+      {
+        "key": "C",
+        "text": "20"
+      },
+      {
+        "key": "D",
+        "text": "报错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "位置参数 x=2，关键字参数 y=4、z=3，代入 x + y * z = 2 + 4 * 3 = 14。"
+  },
+  {
+    "id": "c3_q19",
+    "chapter": 3,
+    "num": 19,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "在 Python 中，以下代码的输出结果是：",
+    "stem_extra": [],
+    "code_blocks": [
+      "def f(a, b=2, *args):\n    return a + b + sum(args)\nprint(f(1, 3, 4, 5))"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "报错"
+      },
+      {
+        "key": "B",
+        "text": "13"
+      },
+      {
+        "key": "C",
+        "text": "10"
+      },
+      {
+        "key": "D",
+        "text": "12"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "调用 f(1, 3, 4, 5) 时，a=1，b=3（覆盖默认值2），args=(4, 5)，故 1 + 3 + 9 = 13。"
+  },
+  {
+    "id": "c3_q20",
+    "chapter": 3,
+    "num": 20,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "以下代码的输出结果是：",
+    "stem_extra": [],
+    "code_blocks": [
+      "def add(lst, x):\n    lst.append(x)\n    return lst\nnums = [1, 2]\nresult = add(nums, 3)\nprint(nums, result)"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "[1, 2, 3] [1, 2, 3]"
+      },
+      {
+        "key": "B",
+        "text": "【截图缺失，待补】"
+      },
+      {
+        "key": "C",
+        "text": "【截图缺失，待补】"
+      },
+      {
+        "key": "D",
+        "text": "【截图缺失，待补】"
+      }
+    ],
+    "notes": [
+      "【截图不完整 · 待回源核对】截图p7与p8为同一视口，仅拍到A项；B–D项在视口外未拍到，未补写。"
+    ],
+    "status": "partial",
+    "answer": "A（注：B–D 项截图缺失，但由代码运行结果可唯一确定选 A）",
+    "explain": "add() 原地向传入列表 nums 追加 3 并返回该列表本身，因此 nums 和 result 指向同一列表 [1, 2, 3]，输出 [1, 2, 3] [1, 2, 3]。"
+  },
+  {
+    "id": "c3_q23",
+    "chapter": 3,
+    "num": 23,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "阅读以下代码，填写输出结果：",
+    "stem_extra": [
+      "输出结果为____。"
+    ],
+    "code_blocks": [
+      "def f(x, y):\n    return x ** y\nprint(f(y=3, x=2))"
+    ],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "8",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "8",
+        "accept": [
+          "8"
+        ]
+      }
+    ],
+    "explain": "关键字传参使 x=2, y=3，故 x ** y = 2 ** 3 = 8。"
+  },
+  {
+    "id": "c3_q24",
+    "chapter": 3,
+    "num": 24,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "阅读以下代码，填写输出结果：",
+    "stem_extra": [
+      "输出结果为____。"
+    ],
+    "code_blocks": [
+      "def f(lst):\n    lst.append(9)\n    return lst\nnums = [1, 2]\nf(nums)\nprint(nums)"
+    ],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "[1, 2, 9]",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "[1, 2, 9]",
+        "accept": [
+          "[1, 2, 9]",
+          "[1,2,9]"
+        ]
+      }
+    ],
+    "explain": "列表是可变对象，函数内 lst.append(9) 直接修改了实参 nums，输出 [1, 2, 9]。"
+  },
+  {
+    "id": "c3_q25",
+    "chapter": 3,
+    "num": 25,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "执行 `n = len(str(12345)) + int('6')` 后，变量 `n` 的值为____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "11",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "11",
+        "accept": [
+          "11"
+        ]
+      }
+    ],
+    "explain": "str(12345) 长度为 5，int('6') 为 6，5 + 6 = 11。"
+  },
+  {
+    "id": "c3_q26",
+    "chapter": 3,
+    "num": 26,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "阅读以下代码，填写输出结果：",
+    "stem_extra": [
+      "输出结果为____。"
+    ],
+    "code_blocks": [
+      "def f(*args):\n    return len(args)\nprint(f(1, 2, 3, 4))"
+    ],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "4",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "4",
+        "accept": [
+          "4"
+        ]
+      }
+    ],
+    "explain": "*args 将传入的 4 个位置实参打包为 (1, 2, 3, 4)，len(args) 为 4。"
+  },
+  {
+    "id": "c3_q27",
+    "chapter": 3,
+    "num": 27,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "阅读以下代码，填写输出结果：",
+    "stem_extra": [
+      "输出结果为____。"
+    ],
+    "code_blocks": [
+      "def f(a, b, c):\n    return a + b * c\nnums = [1, 2, 3]\nprint(f(*nums))"
+    ],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "7",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "7",
+        "accept": [
+          "7"
+        ]
+      }
+    ],
+    "explain": "*nums 将列表解包为 a=1, b=2, c=3，计算 1 + 2 * 3 = 7。"
+  },
+  {
+    "id": "c3_q28",
+    "chapter": 3,
+    "num": 28,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "以下代码的输出结果是____。",
+    "stem_extra": [],
+    "code_blocks": [
+      "def f(a, b=2):\n    return a * b\nprint(f(3))"
+    ],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "6",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "6",
+        "accept": [
+          "6"
+        ]
+      }
+    ],
+    "explain": "b 使用默认值 2，a=3，返回 3 * 2 = 6。"
+  },
+  {
+    "id": "c3_q29",
+    "chapter": 3,
+    "num": 29,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "阅读以下代码，填写输出结果：",
+    "stem_extra": [
+      "输出结果为____。"
+    ],
+    "code_blocks": [
+      "def f(a, b=3):\n    return a * b\nprint(f(4))"
+    ],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "12",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "12",
+        "accept": [
+          "12"
+        ]
+      }
+    ],
+    "explain": "b 使用默认值 3，a=4，返回 4 * 3 = 12。"
+  },
+  {
+    "id": "c3_q30",
+    "chapter": 3,
+    "num": 30,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "表达式 list(map(str, [1, 2, 3])) 的值为____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "['1', '2', '3']",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "['1', '2', '3']",
+        "accept": [
+          "['1', '2', '3']",
+          "[\"1\", \"2\", \"3\"]",
+          "['1','2','3']",
+          "[\"1\",\"2\",\"3\"]"
+        ]
+      }
+    ],
+    "explain": "map(str, [1, 2, 3]) 将每个整数转为字符串，list() 后得到 ['1', '2', '3']。"
+  },
+  {
+    "id": "c3_q31",
+    "chapter": 3,
+    "num": 31,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "执行 `r = sorted([3, 1, 2], reverse=True)[0] + pow(2, 3)` 后，变量 `r` 的值为____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "11",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "11",
+        "accept": [
+          "11"
+        ]
+      }
+    ],
+    "explain": "sorted([3, 1, 2], reverse=True) 得 [3, 2, 1]，下标 [0] 为 3；pow(2, 3) 为 8；3 + 8 = 11。"
+  },
+  {
+    "id": "c3_q32",
+    "chapter": 3,
+    "num": 32,
+    "type_cn": "多选题",
+    "type": "multi",
+    "stem": "关于 Python 中的 *args 和 **kwargs，下列说法正确的有：",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "*args 用于接收任意数量的位置实参，打包为元组"
+      },
+      {
+        "key": "B",
+        "text": "调用时可以用 * 对序列解包作为位置实参"
+      },
+      {
+        "key": "C",
+        "text": "**kwargs 接收的关键字实参在函数内以列表形式保存"
+      },
+      {
+        "key": "D",
+        "text": "**kwargs 用于接收任意数量的关键字实参，打包为字典"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "ABD",
+    "explain": "A、B、D 均正确；C 错误，**kwargs 在函数内保存为字典（dict），而非列表。"
+  },
+  {
+    "id": "c3_q33",
+    "chapter": 3,
+    "num": 33,
+    "type_cn": "多选题",
+    "type": "multi",
+    "stem": "关于 Python 函数默认参数，下列说法正确的有：",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "每次调用函数时，默认参数都会重新创建一次"
+      },
+      {
+        "key": "B",
+        "text": "默认参数必须放在非默认参数之后"
+      },
+      {
+        "key": "C",
+        "text": "默认参数的值在函数定义时确定"
+      },
+      {
+        "key": "D",
+        "text": "使用可变对象作为默认参数可能导致多次调用之间共享状态"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "BCD",
+    "explain": "B、C、D 均正确；A 错误，默认参数只在函数定义时创建一次，不会每次调用都重新创建。"
+  },
+  {
+    "id": "c3_q34",
+    "chapter": 3,
+    "num": 34,
+    "type_cn": "多选题",
+    "type": "multi",
+    "stem": "关于 Python 函数的参数传递，下列说法正确的有：",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对可变对象在函数内修改其内容会影响函数外的变量"
+      },
+      {
+        "key": "B",
+        "text": "Python 中参数传递采用对象引用传递方式"
+      },
+      {
+        "key": "C",
+        "text": "Python 支持按值传递和按引用传递两种独立机制，由调用者显式选择"
+      },
+      {
+        "key": "D",
+        "text": "【截图缺失，待补】"
+      }
+    ],
+    "notes": [
+      "【截图不完整 · 待回源核对】截图p12仅拍到A–C项；D项在p12/p13接缝处未入镜，未补写。"
+    ],
+    "status": "partial",
+    "answer": "AB（注：D 项截图缺失，基于可见 A–C 项判定）",
+    "explain": "A、B 正确；C 错误，Python 统一采用对象引用传递，并不支持由调用者显式切换按值或按引用传递。D 项在原题截图中未入镜。"
+  },
+  {
+    "id": "c3_q36",
+    "chapter": 3,
+    "num": 36,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "",
+    "stem_extra": [
+      "d1, d2, n1 = 100, 250, 1450"
+    ],
+    "code_blocks": [
+      "def transmission_ratio(d1, d2=250):\n    \"\"\"计算传动比 i = d2 / d1\"\"\"\n    i = ____\n    return i\n\nd1, d2, n1 = 100, 250, 1450\nn2 = ____\nprint(f\"传动比 i = {transmission_ratio(d1, d2):.2f}\")\nprint(f\"从动轮转速 n2 = {n2:.1f} r/min\")"
+    ],
+    "options": [],
+    "notes": [
+      "【截图不完整 · 待回源核对】仅p13顶部可见代码后段（自 def transmission_ratio 起，含第2、3空）；题干、题号、题型及前段（含第1空）未入镜，按可见代码与三处答题区暂记填空题。"
+    ],
+    "status": "partial",
+    "answer": "可见两空：d2 / d1；n1 / transmission_ratio(d1, d2)（注：原题前段及第1空截图缺失）",
+    "blanks": [
+      {
+        "label": "可见第1空（传动比 i）",
+        "ans": "d2 / d1",
+        "accept": [
+          "d2 / d1",
+          "d2/d1"
+        ]
+      },
+      {
+        "label": "可见第2空（从动轮转速 n2）",
+        "ans": "n1 / transmission_ratio(d1, d2)",
+        "accept": [
+          "n1 / transmission_ratio(d1, d2)",
+          "n1/transmission_ratio(d1,d2)",
+          "n1 / transmission_ratio(d1)",
+          "n1/transmission_ratio(d1)"
+        ]
+      }
+    ],
+    "explain": "注释已标明传动比 i = d2 / d1；由机械传动关系 i = n1 / n2 可得从动轮转速 n2 = n1 / i = n1 / transmission_ratio(d1, d2)（得 i=2.50, n2=580.0 r/min）。原题前段缺失一空待回源核对。"
+  },
+  {
+    "id": "c3_q37",
+    "chapter": 3,
+    "num": 37,
+    "type_cn": "分录题",
+    "type": "entry",
+    "stem": "火箭发动机比冲与总冲量计算：在火箭发动机性能评估中，比冲定义为 I_sp = F/(m·g0)，其中 F 为推力，m 为质量流量，g0 为重力加速度，总冲量为 I = F·t，t 为燃烧时间。下面程序用于计算比冲和总冲量两个指标，请补全程序中三处空缺，使程序输出正确结果。",
+    "stem_extra": [
+      "F, mdot, t = 120000, 40, 150"
+    ],
+    "code_blocks": [
+      "def specific_impulse(thrust, mass_flow, g0=9.81):\n    \"\"\"由推力与质量流量计算比冲\"\"\"\n    isp = ____\n    return isp\n\ndef total_impulse(thrust, burn_time):\n    \"\"\"计算总冲量\"\"\"\n    return ____\n\nF, mdot, t = 120000, 40, 150\nisp = ____\nIt = total_impulse(F, t)\nprint(f\"比冲 Isp = {isp:.2f} s\")\nprint(f\"总冲量 It = {It:.1e} N·s\")"
+    ],
+    "options": [],
+    "notes": [
+      "【校订说明】题面公式按截图转写为纯文本：I_sp = F/(m·g0)，I = F·t。"
+    ],
+    "status": "complete",
+    "answer": "① thrust / (mass_flow * g0)　② thrust * burn_time　③ specific_impulse(F, mdot)",
+    "blanks": [
+      {
+        "label": "空①（比冲计算）",
+        "ans": "thrust / (mass_flow * g0)",
+        "accept": [
+          "thrust / (mass_flow * g0)",
+          "thrust/(mass_flow*g0)"
+        ]
+      },
+      {
+        "label": "空②（总冲量计算）",
+        "ans": "thrust * burn_time",
+        "accept": [
+          "thrust * burn_time",
+          "thrust*burn_time"
+        ]
+      },
+      {
+        "label": "空③（调用计算比冲）",
+        "ans": "specific_impulse(F, mdot)",
+        "accept": [
+          "specific_impulse(F, mdot)",
+          "specific_impulse(F,mdot)",
+          "specific_impulse(F, mdot, 9.81)"
+        ]
+      }
+    ],
+    "explain": "按题面公式直接代入形参名：① I_sp = F/(m·g0) 写作 thrust / (mass_flow * g0)（注意括号）；② I = F·t 写作 thrust * burn_time；③ 调用函数 specific_impulse(F, mdot)（g0 使用默认参数 9.81）。"
+  },
+  {
+    "id": "c3_q40",
+    "chapter": 3,
+    "num": 40,
+    "type_cn": "程序题",
+    "type": "code",
+    "stem": "卫星锂电池组遥测数据处理：某型号卫星电源分系统的锂离子电池单体电压遥测值经地面站下传，",
+    "stem_extra": [
+      "需编写程序完成两项数据处理任务。任务要求如下：",
+      "①定义函数 v2soc(v)：将单体电压 v（单位 V）线性映射为荷电状态 SOC（0~100 的整数）。",
+      "映射规则：v ≤ 3.0 时 SOC 记为 0；v ≥ 4.2 时 SOC 记为 100；",
+      "中间区间按 (v - 3.0) / (4.2 - 3.0) × 100 计算后四舍五入取整。",
+      "②定义函数 count_alarm(vals, low=3.3)：统计电压列表 vals 中低于欠压门限 low 的采样点个数。",
+      "其中，low 使用默认参数 3.3，表示欠压告警阈值。",
+      "③主程序读入一行空格分隔的电压遥测值，调用上述两个函数，",
+      "第一行输出各测点的 SOC 列表，第二行输出欠压告警次数。"
+    ],
+    "code_blocks": [],
+    "options": [],
+    "notes": [
+      "【校订说明】p14与p15为同一题面的重复截图，仅收录一次。"
+    ],
+    "status": "complete",
+    "answer": "见下方最简参考代码",
+    "code": "def v2soc(v):\n    if v <= 3.0:\n        return 0\n    if v >= 4.2:\n        return 100\n    return round((v - 3.0) / (4.2 - 3.0) * 100)\n\ndef count_alarm(vals, low=3.3):\n    return sum(1 for v in vals if v < low)\n\nvals = [float(x) for x in input().split()]\nprint([v2soc(v) for v in vals])\nprint(count_alarm(vals))",
+    "sample_io": "示例输入：\n2.9 3.2 3.6 4.3\n示例输出：\n[0, 17, 50, 100]\n2",
+    "explain": "v2soc 先判断上下限边界，再用 round() 对线性映射值四舍五入取整；count_alarm 利用生成器表达式与 sum() 一行统计低于欠压门限的个数；主程序用列表推导式解析输入并输出两行结果。"
+  },
+  {
+    "id": "c4_q1",
+    "chapter": 4,
+    "num": 1,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [
+      "【截图不完整 · 待回源核对】仅p2顶部可见选项B“错”；题干、题号及A项均未入镜，题型按题序暂记判断题，未补写。"
+    ],
+    "status": "missing_stem",
+    "answer": "【原题题干缺失，待补】",
+    "explain": "原文档仅见选项 A/B，题干未入镜，无法作答。"
+  },
+  {
+    "id": "c4_q2",
+    "chapter": 4,
+    "num": 2,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在 Python 中，实例属性必须定义在类的 __init__ 方法中，不能在其他方法中定义。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。实例属性通常在 __init__ 中初始化，但也可以在其他实例方法甚至类外部通过 对象.属性名 动态绑定。"
+  },
+  {
+    "id": "c4_q3",
+    "chapter": 4,
+    "num": 3,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在 Python 中，子类可以继承父类的私有属性和私有方法，并能在子类中直接访问。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。父类以双下划线开头的私有成员会触发名称改写（_父类名__成员名），子类中不能直接以原名访问。"
+  },
+  {
+    "id": "c4_q4",
+    "chapter": 4,
+    "num": 4,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "多态的实现通常与方法的动态绑定有关，运行时根据对象类型选择相应方法。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。Python 在运行时根据对象实际类型动态解析并绑定要调用的方法，这是多态的核心机制。"
+  },
+  {
+    "id": "c4_q5",
+    "chapter": 4,
+    "num": 5,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "多态可以理解为同一操作作用于不同对象时产生不同的执行结果。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。这正是面向对象编程中“多态”的经典定义。"
+  },
+  {
+    "id": "c4_q6",
+    "chapter": 4,
+    "num": 6,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "多态意味着同一个方法名在不同类中必须具有完全相同的实现代码。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。多态是指方法名/接口相同，但不同类的具体实现代码和执行行为不同。"
+  },
+  {
+    "id": "c4_q7",
+    "chapter": 4,
+    "num": 7,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "方法是定义在类中的函数，通常用于描述对象可以执行的操作。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。属性描述状态特征，方法（定义在类中的函数）描述行为操作。"
+  },
+  {
+    "id": "c4_q8",
+    "chapter": 4,
+    "num": 8,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "在 Python 中，一个子类只能继承一个父类，不支持多重继承。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。Python 支持多重继承，例如 class C(A, B):。"
+  },
+  {
+    "id": "c4_q9",
+    "chapter": 4,
+    "num": 9,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "如果子类没有定义 __init__ 方法，则创建子类实例时会自动调用父类的 __init__ 方法。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。若子类未重写 __init__，创建子类实例时会沿继承链（MRO）自动调用父类的 __init__。"
+  },
+  {
+    "id": "c4_q10",
+    "chapter": 4,
+    "num": 10,
+    "type_cn": "判断题",
+    "type": "judge",
+    "stem": "封装意味着必须把所有属性都设置为私有属性，外部不能访问任何属性。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。封装强调按需隐藏内部细节并暴露合理接口，并非必须把所有属性都设为私有。"
+  },
+  {
+    "id": "c4_q11",
+    "chapter": 4,
+    "num": 11,
+    "type_cn": "多选题",
+    "type": "multi",
+    "stem": "下列属于 Python 类中常见方法类型的有？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "析构方法"
+      },
+      {
+        "key": "B",
+        "text": "实例方法"
+      },
+      {
+        "key": "C",
+        "text": "静态方法"
+      },
+      {
+        "key": "D",
+        "text": "类方法"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "BCD",
+    "explain": "Python 类中常见的三种方法类型为实例方法、静态方法（@staticmethod）和类方法（@classmethod）。析构方法 __del__ 属于特殊魔术方法，不归入常规三类。"
+  },
+  {
+    "id": "c4_q12",
+    "chapter": 4,
+    "num": 12,
+    "type_cn": "多选题",
+    "type": "multi",
+    "stem": "关于 Python 继承，下列说法正确的有？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "子类可以重写父类方法"
+      },
+      {
+        "key": "B",
+        "text": "子类不能新增自己的方法"
+      },
+      {
+        "key": "C",
+        "text": "super() 可用于调用父类方法"
+      },
+      {
+        "key": "D",
+        "text": "Python 支持多重继承"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "ACD",
+    "explain": "A、C、D 正确；B 错误，子类在继承父类成员的同时可以新增自己的属性和方法。"
+  },
+  {
+    "id": "c4_q13",
+    "chapter": 4,
+    "num": 13,
+    "type_cn": "多选题",
+    "type": "multi",
+    "stem": "关于 Python 对象属性，下列说法正确的有？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "实例属性通常定义在 __init__ 中"
+      },
+      {
+        "key": "B",
+        "text": "类属性可以被所有实例共享"
+      },
+      {
+        "key": "C",
+        "text": "类属性只能通过类名访问，不能通过实例访问"
+      },
+      {
+        "key": "D",
+        "text": "实例属性优先级通常高于同名类属性"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "ABD",
+    "explain": "A、B、D 正确；C 错误，类属性既可以通过类名访问，也可以通过实例访问（当实例自身无同名属性时）。"
+  },
+  {
+    "id": "c4_q14",
+    "chapter": 4,
+    "num": 14,
+    "type_cn": "多选题",
+    "type": "multi",
+    "stem": "关于 super() 的说法正确的有？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "super() 常用于调用父类被重写的方法"
+      },
+      {
+        "key": "B",
+        "text": "在多重继承中 super() 可能调用非直接父类的方法"
+      },
+      {
+        "key": "C",
+        "text": "super() 只能用于 __init__ 方法中"
+      },
+      {
+        "key": "D",
+        "text": "super() 遵循方法解析顺序 MRO"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "ABD",
+    "explain": "A、B、D 正确；C 错误，super() 可在子类的任意方法中调用父类（按 MRO 顺序的下一个类）方法，并非只能用于 __init__。"
+  },
+  {
+    "id": "c4_q15",
+    "chapter": 4,
+    "num": 15,
+    "type_cn": "多选题",
+    "type": "multi",
+    "stem": "在 Python 中，关于 self 的说法正确的有？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "self 指向调用该方法的实例"
+      },
+      {
+        "key": "B",
+        "text": "self 出现在实例方法定义中"
+      },
+      {
+        "key": "C",
+        "text": "self 不是 Python 关键字"
+      },
+      {
+        "key": "D",
+        "text": "self 必须作为第一个参数且名称不可更改"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "ABC",
+    "explain": "A、B、C 正确；D 错误，self 只是约定俗成的命名而非强制关键字，虽然强烈建议用 self，但在语法上可换成其他合法标识符。"
+  },
+  {
+    "id": "c4_q16",
+    "chapter": 4,
+    "num": 16,
+    "type_cn": "多选题",
+    "type": "multi",
+    "stem": "关于 Python 封装，下列说法正确的有？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "单下划线开头表示受保护成员，是约定而非强制"
+      },
+      {
+        "key": "B",
+        "text": "双下划线开头会触发名称改写"
+      },
+      {
+        "key": "C",
+        "text": "Python 使用 private 关键字实现私有成员"
+      },
+      {
+        "key": "D",
+        "text": "封装有助于隐藏内部实现细节"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "ABD",
+    "explain": "A、B、D 正确；C 错误，Python 没有 private 关键字，私有化通过下划线命名约定和名称改写实现。"
+  },
+  {
+    "id": "c4_q17",
+    "chapter": 4,
+    "num": 17,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "下列哪段代码最能体现 Python 的多态特性？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "def f(x): return x + 1\\nprint(f(1)); print(f('a'))"
+      },
+      {
+        "key": "B",
+        "text": "x = 10\\nprint(type(x))"
+      },
+      {
+        "key": "C",
+        "text": "obj->x"
+      },
+      {
+        "key": "D",
+        "text": "obj.x"
+      }
+    ],
+    "notes": [
+      "【校订说明】选项A、B中的 \\n 为截图中原样显示的字面量（反斜杠+n），保留两字符。"
+    ],
+    "status": "complete",
+    "answer": "A",
+    "explain": "四项中仅 A 以同一函数 f(x) 分别接收不同类型参数来体现多态思想，B 为变量类型查看，C/D 为属性访问。（注：A 项若实际运行 f('a') 会因 'a'+1 触发 TypeError，原题本意应类似 x + x，此处按原题选项选 A。）"
+  },
+  {
+    "id": "c4_q21",
+    "chapter": 4,
+    "num": 21,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "关于 Python 中的私有属性，下列说法正确的是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "私有属性只是命名约定，仍可通过改写后的名称访问"
+      },
+      {
+        "key": "B",
+        "text": "私有属性必须用 private 关键字声明"
+      },
+      {
+        "key": "C",
+        "text": "Python 通过语法强制禁止访问私有属性"
+      },
+      {
+        "key": "D",
+        "text": "私有属性只能被类方法访问，外部绝对无法访问"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "Python 中双下划线私有属性只是通过名称改写（_类名__属性名）来避免意外访问，在类外仍可通过改写后的名称访问。"
+  },
+  {
+    "id": "c4_q22",
+    "chapter": 4,
+    "num": 22,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "Python 中实现多态主要依赖什么机制？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "接口强制实现"
+      },
+      {
+        "key": "B",
+        "text": "函数重载"
+      },
+      {
+        "key": "C",
+        "text": "动态类型和方法重写"
+      },
+      {
+        "key": "D",
+        "text": "编译期类型检查"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "C",
+    "explain": "Python 作为动态语言，实现多态主要依赖动态类型（鸭子类型）和继承中的方法重写。"
+  },
+  {
+    "id": "c4_q23",
+    "chapter": 4,
+    "num": 23,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "在 Python 中，如果子类没有定义 __init__ 方法，则实例化子类时？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "只调用 object 的 __init__，不调用父类的"
+      },
+      {
+        "key": "B",
+        "text": "不会调用任何 __init__ 方法"
+      },
+      {
+        "key": "C",
+        "text": "自动调用父类的 __init__ 方法"
+      },
+      {
+        "key": "D",
+        "text": "会报错，子类必须定义 __init__"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "C",
+    "explain": "子类未定义 __init__ 时，实例化会自动沿 MRO 查找并调用父类的 __init__ 方法。"
+  },
+  {
+    "id": "c4_q24",
+    "chapter": 4,
+    "num": 24,
+    "type_cn": "单选题",
+    "type": "single",
+    "stem": "如果类 B 继承自类 A，类 C 继承自类 B，则类 C 的实例？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "拥有 C、B、A 中可继承的属性和方法"
+      },
+      {
+        "key": "B",
+        "text": "只拥有 C 中定义的属性和方法"
+      },
+      {
+        "key": "C",
+        "text": "只拥有 B 和 C 中的属性和方法"
+      },
+      {
+        "key": "D",
+        "text": "不能访问 A 中的任何方法"
+      }
+    ],
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "继承具有传递性，C 继承 B、B 继承 A，则 C 的实例拥有 C、B、A 中所有可继承的非私有属性和方法。"
+  },
+  {
+    "id": "c4_q25",
+    "chapter": 4,
+    "num": 25,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "在 Python 中，对象的特征数据通常称为____，对象的行为操作通常称为____。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "属性；方法",
+    "blanks": [
+      {
+        "label": "第1空（特征数据）",
+        "ans": "属性",
+        "accept": [
+          "属性"
+        ]
+      },
+      {
+        "label": "第2空（行为操作）",
+        "ans": "方法",
+        "accept": [
+          "方法"
+        ]
+      }
+    ],
+    "explain": "面向对象编程中，属性用于描述对象的特征数据，方法用于描述对象的行为操作。"
+  },
+  {
+    "id": "c4_q26",
+    "chapter": 4,
+    "num": 26,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "当子类定义了一个与父类同名的方法时，子类对象调用该方法会优先执行子类中的版本，这种现象称为____；若子类方法中仍需要调用父类同名方法，可以使用____函数。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "方法重写；super()",
+    "blanks": [
+      {
+        "label": "第1空（现象名称）",
+        "ans": "方法重写",
+        "accept": [
+          "方法重写",
+          "重写"
+        ]
+      },
+      {
+        "label": "第2空（调用父类方法函数）",
+        "ans": "super()",
+        "accept": [
+          "super()",
+          "super"
+        ]
+      }
+    ],
+    "explain": "子类定义与父类同名的方法称为方法重写（或重写）；在子类中可通过 super() 调用父类被重写的方法。"
+  },
+  {
+    "id": "c4_q27",
+    "chapter": 4,
+    "num": 27,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "在实例方法中，第一个参数通常命名为____，用于表示当前实例对象。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "self",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "self",
+        "accept": [
+          "self"
+        ]
+      }
+    ],
+    "explain": "Python 实例方法的第一个参数习惯命名为 self，代表调用该方法的当前实例对象。"
+  },
+  {
+    "id": "c4_q28",
+    "chapter": 4,
+    "num": 28,
+    "type_cn": "填空题",
+    "type": "fill",
+    "stem": "不同类的对象在调用同名方法时可以表现出不同的行为，这种特性称为____；它通常需要结合____机制来实现。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "多态；继承",
+    "blanks": [
+      {
+        "label": "第1空（特性名称）",
+        "ans": "多态",
+        "accept": [
+          "多态"
+        ]
+      },
+      {
+        "label": "第2空（结合机制）",
+        "ans": "继承",
+        "accept": [
+          "继承",
+          "方法重写",
+          "动态绑定",
+          "重写"
+        ]
+      }
+    ],
+    "explain": "不同类对象调用同名方法表现不同行为称为多态；教材中多态通常结合继承（以及方法重写/动态绑定）机制来实现。"
+  },
+  {
+    "id": "c4_q29",
+    "chapter": 4,
+    "num": 29,
+    "type_cn": "分录题",
+    "type": "entry",
+    "stem": "光伏逆变器功率校验：某光伏电站的上位机需要监控多台逆变器，所有逆变器都维护一个功率采样序列，并按功率上限判定“是否在线正常”；组串式逆变器（StringInverter）是在其基础上扩展的子类，上限更严格，且要求组串数不少于2路。请补全下面3处代码。",
+    "stem_extra": [
+      "# 创建父类—逆变器类"
+    ],
+    "code_blocks": [
+      "class Inverter:\n    limit = 10.0        # 类属性：默认功率上限(kW)\n    def __init__(self, sn):\n        self.sn = sn\n        self.data = []  # 实例属性：功率采样序列\n    def add(self, p):\n        self.data.append(p)"
+    ],
+    "options": [],
+    "notes": [
+      "【截图不完整 · 待回源核对】截图p9止于 self.data.append(p)（下一行仅露顶部，不可辨认），p10为空白页；截图与原文均止于此，后文未拍到，未补写。"
+    ],
+    "status": "partial",
+    "answer": "【原题 3 处待填空代码在截图中未拍到，无法确定对应空；下方附最简参考实现】",
+    "blanks": [
+      {
+        "label": "空①（截图缺失）",
+        "ans": null,
+        "accept": []
+      },
+      {
+        "label": "空②（截图缺失）",
+        "ans": null,
+        "accept": []
+      },
+      {
+        "label": "空③（截图缺失）",
+        "ans": null,
+        "accept": []
+      }
+    ],
+    "code": "# 【仅供参考：原题后半段截图缺失，以下按题意给出最简完整实现】\nclass Inverter:\n    limit = 10.0\n    def __init__(self, sn):\n        self.sn = sn\n        self.data = []\n    def add(self, p):\n        self.data.append(p)\n    def is_normal(self):\n        return bool(self.data) and max(self.data) <= self.limit\n\nclass StringInverter(Inverter):\n    limit = 8.0\n    def __init__(self, sn, strings):\n        super().__init__(sn)\n        self.strings = strings\n    def is_normal(self):\n        return super().is_normal() and self.strings >= 2",
+    "explain": "原题截图止于父类 add() 方法，后文 3 处填空均未入镜，因此无法确定原题挖空位置。上方提供符合题意（子类重写类属性 limit、通过 super().__init__ 复用父类初始化、校验组串数 >= 2）的最简面向对象参考写法，仅供参考。"
+  }
+];
+
+const STORAGE_KEY = "py_review_quiz_v1";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    records: {},   // id -> { status: 'ok'|'bad', userAns: any }
+    favs: {},      // id -> true
+    wrong: {},     // id -> true
+    theme: "light"
+  };
+}
+
+let state = loadState();
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+let ui = {
+  mode: "practice",
+  chapter: "all",
+  type: "all",
+  search: "",
+  shuffle: false,
+  hideMissing: true,
+  filtered: [],
+  curIdx: 0,
+  multiTemp: [],   // 多选未提交前临时选项
+  codeDrafts: {},  // id -> 用户代码草稿
+  codeRevealed: {} // id -> true
+};
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderInlineText(text) {
+  let s = escapeHtml(text);
+  s = s.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+  return s;
+}
+
+function normalizeBlank(val) {
+  return String(val || "")
+    .trim()
+    .replace(/，/g, ",")
+    .replace(/：/g, ":")
+    .replace(/（/g, "(")
+    .replace(/）/g, ")")
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/\s+/g, " ");
+}
+
+function matchBlank(userVal, blankObj) {
+  if (!blankObj || blankObj.ans === null) return true;
+  const u = normalizeBlank(userVal);
+  if (!u) return false;
+  const accepts = blankObj.accept && blankObj.accept.length ? blankObj.accept : [blankObj.ans];
+  const uNoSpace = u.replace(/\s+/g, "");
+  return accepts.some(a => {
+    const na = normalizeBlank(a);
+    return u === na || uNoSpace === na.replace(/\s+/g, "");
+  });
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.theme === "dark" ? "dark" : "light");
+  document.getElementById("btnTheme").textContent = state.theme === "dark" ? "☀️ 亮色模式" : "🌙 暗色模式";
+}
+
+function rebuildFilter(keepId = null) {
+  let list = QUESTIONS.filter(q => {
+    if (ui.hideMissing && q.status === "missing_stem") return false;
+    if (ui.chapter !== "all" && String(q.chapter) !== ui.chapter) return false;
+    if (ui.type !== "all" && q.type !== ui.type) return false;
+    if (ui.mode === "wrong" && !state.wrong[q.id]) return false;
+    if (ui.mode === "fav" && !state.favs[q.id]) return false;
+    if (ui.search.trim()) {
+      const kw = ui.search.trim().toLowerCase();
+      const hay = (`q${q.num} 第${q.chapter}章 ${q.type_cn} ${q.stem} ${(q.stem_extra||[]).join(" ")} ${(q.code_blocks||[]).join(" ")} ${(q.options||[]).map(o=>o.text).join(" ")}`).toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  if (ui.shuffle) {
+    list = [...list];
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+
+  ui.filtered = list;
+  if (keepId) {
+    const idx = list.findIndex(x => x.id === keepId);
+    ui.curIdx = idx >= 0 ? idx : 0;
+  } else {
+    ui.curIdx = 0;
+  }
+  ui.multiTemp = [];
+  renderAll();
+}
+
+function updateCounts() {
+  document.getElementById("wrongCount").textContent = Object.keys(state.wrong).length;
+  document.getElementById("favCount").textContent = Object.keys(state.favs).length;
+
+  const list = ui.filtered;
+  let done = 0, right = 0;
+  list.forEach(q => {
+    const r = state.records[q.id];
+    if (r) {
+      done++;
+      if (r.status === "ok") right++;
+    }
+  });
+  document.getElementById("statDone").textContent = `${done}/${list.length}`;
+  document.getElementById("statRight").textContent = String(right);
+  document.getElementById("statAcc").textContent = done ? `${Math.round(right / done * 100)}%` : "0%";
+  document.getElementById("sheetScope").textContent = `共 ${list.length} 题`;
+}
+
+function renderSheet() {
+  const grid = document.getElementById("sheetGrid");
+  if (!ui.filtered.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:12px;padding:12px 0;">暂无题目</div>';
+    return;
+  }
+  grid.innerHTML = ui.filtered.map((q, idx) => {
+    const rec = state.records[q.id];
+    const cls = [
+      "sheet-btn",
+      idx === ui.curIdx ? "current" : "",
+      rec ? rec.status : "",
+      state.favs[q.id] ? "fav" : ""
+    ].filter(Boolean).join(" ");
+    return `<button class="${cls}" data-idx="${idx}" title="第${q.chapter}章 Q${q.num} (${q.type_cn})">${q.chapter}-${q.num}</button>`;
+  }).join("");
+
+  grid.querySelectorAll(".sheet-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ui.curIdx = Number(btn.dataset.idx);
+      ui.multiTemp = [];
+      renderAll();
+    });
+  });
+}
+
+function renderQuestion() {
+  const area = document.getElementById("questionArea");
+  if (!ui.filtered.length) {
+    area.innerHTML = `<div class="empty-state">
+      <div style="font-size:16px;font-weight:600;margin-bottom:6px;">当前筛选条件下没有题目</div>
+      <div style="font-size:13px;">可尝试切换章节/模式或清空搜索关键词。</div>
+    </div>`;
+    return;
+  }
+
+  const q = ui.filtered[ui.curIdx];
+  const rec = state.records[q.id];
+  const isStudy = ui.mode === "study";
+  const showResult = isStudy || Boolean(rec);
+  const isFav = Boolean(state.favs[q.id]);
+
+  let html = `
+    <div class="q-header">
+      <div class="q-badges">
+        <span class="badge badge-ch">第 ${q.chapter} 章 · Q${q.num}</span>
+        <span class="badge badge-type">${q.type_cn}</span>
+        ${q.status === "partial" ? '<span class="badge badge-warn">局部截图残缺</span>' : ""}
+        ${q.status === "missing_stem" ? '<span class="badge badge-warn">题干缺失待补</span>' : ""}
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="q-index-text">${ui.curIdx + 1} / ${ui.filtered.length}</span>
+        <button class="btn" id="btnFav">${isFav ? "★ 已收藏" : "☆ 收藏"}</button>
+      </div>
+    </div>
+  `;
+
+  // 题干
+  html += `<div class="q-stem">${q.stem ? renderInlineText(q.stem) : '<span style="color:var(--amber)">（原题题干在截图中未入镜）</span>'}</div>`;
+
+  if (q.stem_extra && q.stem_extra.length) {
+    html += `<div class="q-extra">${q.stem_extra.map(line => `<div>${renderInlineText(line)}</div>`).join("")}</div>`;
+  }
+
+  if (q.code_blocks && q.code_blocks.length) {
+    q.code_blocks.forEach(cb => {
+      html += `<pre class="code-box">${escapeHtml(cb)}</pre>`;
+    });
+  }
+
+  // 交互区
+  if (q.status === "missing_stem") {
+    html += `<div class="result-box warn">
+      <div class="result-title">⚠️ 该题原文档题干缺失，暂不可作答</div>
+      <div class="result-exp">${escapeHtml(q.explain)}</div>
+    </div>`;
+  } else if (q.type === "single" || q.type === "judge") {
+    const chosen = rec ? rec.userAns : null;
+    html += `<div class="options-list">`;
+    q.options.forEach(opt => {
+      let cls = "opt-item";
+      if (showResult) {
+        if (opt.key === q.answer[0]) cls += " correct";
+        else if (chosen === opt.key) cls += " wrong";
+      } else if (chosen === opt.key) {
+        cls += " selected";
+      }
+      html += `<div class="${cls}" data-key="${opt.key}">
+        <span class="opt-key">${opt.key}</span>
+        <span class="opt-text">${renderInlineText(opt.text)}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  } else if (q.type === "multi") {
+    const ansSet = new Set(q.answer.replace(/[^A-D]/g, "").split(""));
+    const chosenSet = new Set(rec ? rec.userAns : ui.multiTemp);
+    html += `<div class="options-list">`;
+    q.options.forEach(opt => {
+      let cls = "opt-item";
+      const inAns = ansSet.has(opt.key);
+      const inUser = chosenSet.has(opt.key);
+      if (showResult) {
+        if (inAns && inUser) cls += " correct";
+        else if (inAns && !inUser) cls += (rec ? " missed" : " correct");
+        else if (!inAns && inUser) cls += " wrong";
+      } else if (inUser) {
+        cls += " selected";
+      }
+      html += `<div class="${cls}" data-key="${opt.key}">
+        <span class="opt-key">${opt.key}</span>
+        <span class="opt-text">${renderInlineText(opt.text)}</span>
+      </div>`;
+    });
+    html += `</div>`;
+    if (!showResult) {
+      html += `<button class="btn btn-primary" id="btnSubmitMulti">提交多选答案</button>`;
+    }
+  } else if (q.type === "fill" || q.type === "entry") {
+    const blanks = q.blanks || [];
+    const savedVals = rec && Array.isArray(rec.userAns) ? rec.userAns : [];
+    html += `<div class="blanks-wrap">`;
+    blanks.forEach((b, i) => {
+      if (b.ans === null) {
+        html += `<div class="blank-row">
+          <span class="blank-label">${escapeHtml(b.label)}：</span>
+          <span class="blank-missing">原题截图缺失该空内容，不计判分</span>
+        </div>`;
+      } else {
+        const val = savedVals[i] !== undefined ? savedVals[i] : "";
+        let bCls = "blank-input";
+        if (rec) {
+          bCls += matchBlank(val, b) ? " ok" : " bad";
+        }
+        html += `<div class="blank-row">
+          <span class="blank-label">${escapeHtml(b.label)}：</span>
+          <input type="text" class="${bCls}" data-bidx="${i}" value="${escapeHtml(val)}" placeholder="请输入答案..." ${isStudy ? "disabled" : ""}>
+        </div>`;
+      }
+    });
+    html += `</div>`;
+    if (!isStudy) {
+      const hasCheckable = blanks.some(b => b.ans !== null);
+      if (hasCheckable) {
+        html += `<button class="btn btn-primary" id="btnSubmitBlanks">${rec ? "重新核对填空" : "提交填空答案"}</button>`;
+      }
+    }
+  } else if (q.type === "code") {
+    const draft = ui.codeDrafts[q.id] !== undefined ? ui.codeDrafts[q.id] : (rec && typeof rec.userAns === "string" ? rec.userAns : "");
+    html += `<textarea class="code-editor" id="codeEditor" placeholder="# 在此编写你的 Python 最简代码（支持 Tab 缩进）...">${escapeHtml(draft)}</textarea>`;
+    html += `<div class="action-group" style="margin-bottom:8px;">
+      <button class="btn btn-primary" id="btnToggleCodeAns">${(isStudy || ui.codeRevealed[q.id] || rec) ? "已显示最简参考代码" : "展开最简标答 & 示例输出"}</button>
+      <button class="btn" id="btnCopyCode">📋 复制参考代码</button>
+      <button class="btn btn-green" id="btnSelfOk">✔ 我已掌握（标对）</button>
+      <button class="btn btn-amber" id="btnSelfBad">✖ 加入错题本（待巩固）</button>
+    </div>`;
+  }
+
+  if (q.notes && q.notes.length) {
+    html += q.notes.map(n => `<div class="note-box">${escapeHtml(n)}</div>`).join("");
+  }
+
+  // 解析展示区
+  if (q.status !== "missing_stem") {
+    const shouldShowAns = (q.type === "code") ? (isStudy || ui.codeRevealed[q.id] || Boolean(rec)) : showResult;
+    if (shouldShowAns) {
+      let boxCls = "result-box";
+      let title = "参考答案与解析";
+      if (rec) {
+        boxCls += rec.status === "ok" ? " ok" : " bad";
+        title = rec.status === "ok" ? "✅ 回答正确" : "❌ 回答有误（已自动加入错题本）";
+      } else if (q.status === "partial") {
+        boxCls += " warn";
+      }
+      html += `<div class="${boxCls}">
+        <div class="result-title">${title}</div>
+        <div class="result-ans">参考答案：${escapeHtml(q.answer)}</div>
+        <div class="result-exp"><strong>解析：</strong>${renderInlineText(q.explain)}</div>
+        ${q.code ? `<pre class="code-box" style="margin-top:10px;">${escapeHtml(q.code)}</pre>` : ""}
+        ${q.sample_io ? `<pre class="code-box" style="border-left-color:var(--green);margin-top:8px;">${escapeHtml(q.sample_io)}</pre>` : ""}
+      </div>`;
+    }
+  }
+
+  html += `
+    <div class="q-actions">
+      <div class="action-group">
+        <button class="btn" id="btnPrev" ${ui.curIdx === 0 ? "disabled" : ""}>← 上一题</button>
+        <button class="btn btn-primary" id="btnNext" ${ui.curIdx >= ui.filtered.length - 1 ? "disabled" : ""}>下一题 →</button>
+      </div>
+      <div class="action-group">
+        ${rec ? '<button class="btn" id="btnRedo">重做本题</button>' : ""}
+        ${state.wrong[q.id] ? '<button class="btn" id="btnRemoveWrong">移出错题本</button>' : ""}
+      </div>
+    </div>
+  `;
+
+  area.innerHTML = html;
+  bindQuestionEvents(q);
+}
+
+function markAnswer(q, isOk, userAns) {
+  state.records[q.id] = { status: isOk ? "ok" : "bad", userAns };
+  if (!isOk) state.wrong[q.id] = true;
+  else delete state.wrong[q.id];
+  saveState();
+  renderAll();
+}
+
+function bindQuestionEvents(q) {
+  const btnFav = document.getElementById("btnFav");
+  if (btnFav) {
+    btnFav.addEventListener("click", () => {
+      if (state.favs[q.id]) delete state.favs[q.id];
+      else state.favs[q.id] = true;
+      saveState();
+      if (ui.mode === "fav" && !state.favs[q.id]) rebuildFilter();
+      else renderAll();
+    });
+  }
+
+  if (q.type === "single" || q.type === "judge") {
+    document.querySelectorAll(".opt-item").forEach(el => {
+      el.addEventListener("click", () => {
+        if (ui.mode === "study") return;
+        const key = el.dataset.key;
+        const ok = key === q.answer[0];
+        markAnswer(q, ok, key);
+      });
+    });
+  } else if (q.type === "multi") {
+    document.querySelectorAll(".opt-item").forEach(el => {
+      el.addEventListener("click", () => {
+        if (ui.mode === "study" || state.records[q.id]) return;
+        const key = el.dataset.key;
+        const idx = ui.multiTemp.indexOf(key);
+        if (idx >= 0) ui.multiTemp.splice(idx, 1);
+        else ui.multiTemp.push(key);
+        ui.multiTemp.sort();
+        renderQuestion();
+      });
+    });
+    const btnMulti = document.getElementById("btnSubmitMulti");
+    if (btnMulti) {
+      btnMulti.addEventListener("click", () => {
+        if (!ui.multiTemp.length) {
+          alert("请至少选择一个选项后再提交！");
+          return;
+        }
+        const expected = q.answer.replace(/[^A-D]/g, "").split("").sort().join("");
+        const got = [...ui.multiTemp].sort().join("");
+        markAnswer(q, got === expected, [...ui.multiTemp]);
+      });
+    }
+  } else if (q.type === "fill" || q.type === "entry") {
+    const btnBlanks = document.getElementById("btnSubmitBlanks");
+    if (btnBlanks) {
+      const submitFn = () => {
+        const inputs = document.querySelectorAll(".blank-input");
+        const blanks = q.blanks || [];
+        const userVals = blanks.map(() => "");
+        inputs.forEach(inp => {
+          userVals[Number(inp.dataset.bidx)] = inp.value;
+        });
+        let allOk = true;
+        blanks.forEach((b, i) => {
+          if (b.ans !== null && !matchBlank(userVals[i], b)) allOk = false;
+        });
+        markAnswer(q, allOk, userVals);
+      };
+      btnBlanks.addEventListener("click", submitFn);
+      document.querySelectorAll(".blank-input").forEach(inp => {
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitFn();
+          }
+        });
+      });
+    }
+  } else if (q.type === "code") {
+    const editor = document.getElementById("codeEditor");
+    if (editor) {
+      editor.addEventListener("input", () => {
+        ui.codeDrafts[q.id] = editor.value;
+      });
+      editor.addEventListener("keydown", e => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = editor.selectionStart;
+          const end = editor.selectionEnd;
+          editor.value = editor.value.substring(0, start) + "    " + editor.value.substring(end);
+          editor.selectionStart = editor.selectionEnd = start + 4;
+          ui.codeDrafts[q.id] = editor.value;
+        }
+      });
+    }
+    const btnRev = document.getElementById("btnToggleCodeAns");
+    if (btnRev) {
+      btnRev.addEventListener("click", () => {
+        ui.codeRevealed[q.id] = true;
+        renderQuestion();
+      });
+    }
+    const btnCopy = document.getElementById("btnCopyCode");
+    if (btnCopy) {
+      btnCopy.addEventListener("click", () => {
+        const txt = q.code || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => {
+            btnCopy.textContent = "✔ 已复制";
+            setTimeout(() => { btnCopy.textContent = "📋 复制参考代码"; }, 1400);
+          });
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          btnCopy.textContent = "✔ 已复制";
+          setTimeout(() => { btnCopy.textContent = "📋 复制参考代码"; }, 1400);
+        }
+      });
+    }
+    const btnOk = document.getElementById("btnSelfOk");
+    const btnBad = document.getElementById("btnSelfBad");
+    if (btnOk) btnOk.addEventListener("click", () => markAnswer(q, true, ui.codeDrafts[q.id] || ""));
+    if (btnBad) btnBad.addEventListener("click", () => markAnswer(q, false, ui.codeDrafts[q.id] || ""));
+  }
+
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  if (btnPrev) btnPrev.addEventListener("click", () => { if (ui.curIdx > 0) { ui.curIdx--; ui.multiTemp = []; renderAll(); } });
+  if (btnNext) btnNext.addEventListener("click", () => { if (ui.curIdx < ui.filtered.length - 1) { ui.curIdx++; ui.multiTemp = []; renderAll(); } });
+
+  const btnRedo = document.getElementById("btnRedo");
+  if (btnRedo) {
+    btnRedo.addEventListener("click", () => {
+      delete state.records[q.id];
+      ui.multiTemp = [];
+      saveState();
+      renderAll();
+    });
+  }
+  const btnRem = document.getElementById("btnRemoveWrong");
+  if (btnRem) {
+    btnRem.addEventListener("click", () => {
+      delete state.wrong[q.id];
+      saveState();
+      if (ui.mode === "wrong") rebuildFilter();
+      else renderAll();
+    });
+  }
+}
+
+function renderAll() {
+  updateCounts();
+  renderSheet();
+  renderQuestion();
+}
+
+// Toolbar bindings
+document.querySelectorAll("#modeRow .pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modeRow .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ui.mode = btn.dataset.mode;
+    rebuildFilter();
+  });
+});
+
+document.querySelectorAll("#chapterRow .pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#chapterRow .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ui.chapter = btn.dataset.ch;
+    rebuildFilter();
+  });
+});
+
+document.querySelectorAll("#typeRow .pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#typeRow .pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ui.type = btn.dataset.type;
+    rebuildFilter();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  ui.search = e.target.value;
+  rebuildFilter();
+});
+
+document.getElementById("chkShuffle").addEventListener("change", e => {
+  ui.shuffle = e.target.checked;
+  rebuildFilter();
+});
+
+document.getElementById("chkHideMissing").addEventListener("change", e => {
+  ui.hideMissing = e.target.checked;
+  rebuildFilter();
+});
+
+document.getElementById("btnTheme").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  saveState();
+  applyTheme();
+});
+
+document.getElementById("btnResetFiltered").addEventListener("click", () => {
+  if (!ui.filtered.length) return;
+  if (!confirm(`确定清空当前筛选出的 ${ui.filtered.length} 道题的作答进度吗？（收藏与错题标记保留）`)) return;
+  ui.filtered.forEach(q => {
+    delete state.records[q.id];
+  });
+  ui.multiTemp = [];
+  saveState();
+  renderAll();
+});
+
+document.getElementById("btnResetAll").addEventListener("click", () => {
+  if (!confirm("确定清空全部做题记录、错题本和收藏夹吗？此操作不可撤销。")) return;
+  state.records = {};
+  state.favs = {};
+  state.wrong = {};
+  ui.multiTemp = [];
+  ui.codeDrafts = {};
+  ui.codeRevealed = {};
+  saveState();
+  rebuildFilter();
+});
+
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  const tag = (document.activeElement && document.activeElement.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+  const q = ui.filtered[ui.curIdx];
+  if (e.key === "ArrowLeft") {
+    if (ui.curIdx > 0) { ui.curIdx--; ui.multiTemp = []; renderAll(); }
+  } else if (e.key === "ArrowRight") {
+    if (ui.curIdx < ui.filtered.length - 1) { ui.curIdx++; ui.multiTemp = []; renderAll(); }
+  } else if (e.key.toLowerCase() === "f" && q) {
+    if (state.favs[q.id]) delete state.favs[q.id];
+    else state.favs[q.id] = true;
+    saveState();
+    if (ui.mode === "fav" && !state.favs[q.id]) rebuildFilter();
+    else renderAll();
+  } else if (["1", "2", "3", "4"].includes(e.key) && q && (q.type === "single" || q.type === "judge" || q.type === "multi")) {
+    const idx = Number(e.key) - 1;
+    if (q.options && q.options[idx]) {
+      const optEl = document.querySelectorAll(".opt-item")[idx];
+      if (optEl) optEl.click();
+    }
+  } else if (e.key === "Enter" && q && q.type === "multi") {
+    const btnMulti = document.getElementById("btnSubmitMulti");
+    if (btnMulti) btnMulti.click();
+  }
+});
+
+applyTheme();
+rebuildFilter();
+</script>
+</body>
+</html>
