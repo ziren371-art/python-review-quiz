@@ -570,7 +570,7 @@
       <div class="filter-row">
         <input type="text" class="search-input" id="searchInput" placeholder="搜索题干关键词或题号（如 Q28）...">
         <label class="switch-label"><input type="checkbox" id="chkShuffle"> 乱序刷题</label>
-        <label class="switch-label"><input type="checkbox" id="chkHideMissing" checked> 隐藏无题干残缺题（3题）</label>
+        <label class="switch-label"><input type="checkbox" id="chkHideMissing" checked> 隐藏无题干残缺题（<span id="missingCount">0</span>题）</label>
       </div>
     </div>
 
@@ -611,6 +611,30 @@
 
 <script>
 const QUESTIONS = [
+  {
+    "id": "c1_q1",
+    "chapter": 1,
+    "num": 1,
+    "type_cn": "填空题",
+    "type": "fill",
+    "status": "complete",
+    "stem": "Python 表达式 2 ** 3 ** 2 的值为 ______。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "answer": "512",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "512",
+        "accept": [
+          "512"
+        ]
+      }
+    ],
+    "explain": "Python 幂运算符 ** 是右结合的，因此 2 ** 3 ** 2 等价于 2 ** (3 ** 2) = 2 ** 9 = 512。"
+  },
   {
     "id": "c1_q2",
     "chapter": 1,
@@ -1165,6 +1189,54 @@ const QUESTIONS = [
     "explain": "s1 & s2 = {4, 6}，len({4,6}) + 1 = 3 == 3 为 True，经 or 短路后整个表达式结果为 True，故判断为对。"
   },
   {
+    "id": "c1_q21",
+    "chapter": 1,
+    "num": 21,
+    "type_cn": "判断题",
+    "type": "judge",
+    "status": "complete",
+    "stem": "在Python中，变量名total_score和TotalScore是同一个变量。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "answer": "B",
+    "explain": "错。Python 标识符严格区分大小写，且下划线属于名称的一部分，total_score 与 TotalScore 是两个不同的变量。"
+  },
+  {
+    "id": "c1_q22",
+    "chapter": 1,
+    "num": 22,
+    "type_cn": "判断题",
+    "type": "judge",
+    "status": "complete",
+    "stem": "按照给定的运算符优先级（算术运算符→集合运算符→成员测试→关系运算符→逻辑运算符），表达式 3 + 4 in {1,2,3} | {4,5} and 2 * 3 >= 6 的结果是 True。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "answer": "B",
+    "explain": "错。先算术：3 + 4 = 7，2 * 3 = 6；再集合：{1,2,3} | {4,5} = {1,2,3,4,5}；再成员测试：7 in {1,2,3,4,5} 为 False；再关系：6 >= 6 为 True；最后逻辑：False and True 结果为 False。"
+  },
+  {
     "id": "c1_q23",
     "chapter": 1,
     "num": 23,
@@ -1340,14 +1412,12 @@ const QUESTIONS = [
     "stem": "某工程项目采集了3个温度传感器的读数，配置字典中保存了传感器编号元组、校准系数和报警上限。程序需要完成数据校准、取第一个传感器编号，并判断平均温度是否超限。请结合上述问题描述补全下面程序中的3个空格。",
     "stem_extra": [],
     "code_blocks": [
-      "cfg = {\"ids\": (\"T1\", \"T2\", \"T3\"), \"k\": 1.05, \"limit\": 80}\ndata = [75, 82, 78]\navg = sum(data) / len(data) * _①_"
+      "cfg = {\"ids\": (\"T1\", \"T2\", \"T3\"), \"k\": 1.05, \"limit\": 80}\ndata = [75, 82, 78]\navg = sum(data) / len(data) * _①_\nids = cfg[\"ids\"]\nfirst_id = _②_\nstatus = \"报警\" if _③_ else \"正常\"\nprint(ids, first_id, round(avg, 2), status)"
     ],
     "options": [],
-    "notes": [
-      "【截图不完整 · 待回源核对】截图第1章-p9/p10均止于 avg = sum(data)/len(data)*_①_，其后代码未入镜；后续行仅露出顶部笔画，不可辨认，未补写。"
-    ],
-    "status": "partial",
-    "answer": "① cfg[\"k\"]　②、③ 【截图缺失，待补】",
+    "notes": [],
+    "status": "complete",
+    "answer": "① cfg[\"k\"]　② ids[0]　③ avg > cfg[\"limit\"]",
     "blanks": [
       {
         "label": "空①（校准系数）",
@@ -1358,17 +1428,26 @@ const QUESTIONS = [
         ]
       },
       {
-        "label": "空②（截图缺失）",
-        "ans": null,
-        "accept": []
+        "label": "空②（第一个传感器编号）",
+        "ans": "ids[0]",
+        "accept": [
+          "ids[0]",
+          "cfg[\"ids\"][0]",
+          "cfg['ids'][0]"
+        ]
       },
       {
-        "label": "空③（截图缺失）",
-        "ans": null,
-        "accept": []
+        "label": "空③（判断是否超限）",
+        "ans": "avg > cfg[\"limit\"]",
+        "accept": [
+          "avg > cfg[\"limit\"]",
+          "avg > cfg['limit']",
+          "cfg[\"limit\"] < avg",
+          "cfg['limit'] < avg"
+        ]
       }
     ],
-    "explain": "① 可见部分明确是平均温度乘以校准系数 cfg[\"k\"]；②③ 所在代码行在原题截图中未入镜，无法确定变量名与精确语句。参考思路：取首个传感器编号为 cfg[\"ids\"][0]，判断是否超限为 avg > cfg[\"limit\"]。"
+    "explain": "① 从字典 cfg 取校准系数键 \"k\"，写作 cfg[\"k\"]；② 上一行已取出 ids = cfg[\"ids\"]，第一个传感器编号为 ids[0]（或 cfg[\"ids\"][0]）；③ 平均温度超过报警上限写作 avg > cfg[\"limit\"]（计算得 avg=82.25 > 80，输出状态为\"报警\"）。"
   },
   {
     "id": "c2_q1",
@@ -1437,38 +1516,242 @@ const QUESTIONS = [
     "inline_code": "count = 0 for i in range(3): for j in range(2): count += 1 print(count)"
   },
   {
+    "id": "c2_q3",
+    "chapter": 2,
+    "num": 3,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下 Python 代码执行后，输出结果是（ ）",
+    "stem_extra": [],
+    "code_blocks": [
+      "x = 0\nwhile True:\n    x += 1\n    if x == 5:\n        break\nprint(x)"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "死循环无输出"
+      },
+      {
+        "key": "B",
+        "text": "5"
+      },
+      {
+        "key": "C",
+        "text": "6"
+      },
+      {
+        "key": "D",
+        "text": "4"
+      }
+    ],
+    "notes": [],
+    "answer": "B",
+    "explain": "x 从 0 开始每次加 1，当 x == 5 时执行 break 跳出 while True 循环，循环外 print(x) 输出 5。"
+  },
+  {
+    "id": "c2_q4",
+    "chapter": 2,
+    "num": 4,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下 Python 代码执行后，输出结果是（ ）",
+    "stem_extra": [],
+    "code_blocks": [
+      "s = 0\nfor i in range(1, 5):\n    if i % 2 == 0:\n        s += i\nprint(s)"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "6"
+      },
+      {
+        "key": "B",
+        "text": "2"
+      },
+      {
+        "key": "C",
+        "text": "10"
+      },
+      {
+        "key": "D",
+        "text": "4"
+      }
+    ],
+    "notes": [],
+    "answer": "A",
+    "explain": "range(1, 5) 为 1, 2, 3, 4，累加其中偶数 2 + 4 = 6。"
+  },
+  {
+    "id": "c2_q5",
+    "chapter": 2,
+    "num": 5,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下 Python 代码执行后，输出结果是（ ）",
+    "stem_extra": [],
+    "code_blocks": [
+      "n = 10\nwhile n > 0:\n    n -= 3\n    print(n, end=' ')"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "7 4 1 -2"
+      },
+      {
+        "key": "B",
+        "text": "7 4 1"
+      },
+      {
+        "key": "C",
+        "text": "7 4 1 0"
+      },
+      {
+        "key": "D",
+        "text": "10 7 4 1"
+      }
+    ],
+    "notes": [],
+    "answer": "A",
+    "explain": "先判断 n > 0，再减 3 并打印。当 n = 1 > 0 进入最后一轮时，n 减为 -2 仍会被打印，随后退出循环，故输出 7 4 1 -2。"
+  },
+  {
+    "id": "c2_q6",
+    "chapter": 2,
+    "num": 6,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下 Python 代码执行后，输出结果是（ ）",
+    "stem_extra": [],
+    "code_blocks": [
+      "for i in range(2):\n    for j in range(3):\n        if j == 1:\n            break\n        print(i, j)"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "0 0\\n1 0\\n0 1\\n1 1"
+      },
+      {
+        "key": "B",
+        "text": "0 0\\n1 0"
+      },
+      {
+        "key": "C",
+        "text": "0 0\\n0 1\\n1 0\\n1 1"
+      },
+      {
+        "key": "D",
+        "text": "0 0\\n0 1\\n0 2"
+      }
+    ],
+    "notes": [],
+    "answer": "B",
+    "explain": "break 只跳出内层循环。外层 i=0 时打印 0 0 后在 j=1 跳出；i=1 时打印 1 0 后在 j=1 跳出。"
+  },
+  {
+    "id": "c2_q7",
+    "chapter": 2,
+    "num": 7,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下 Python 代码执行后，输出结果是（ ）",
+    "stem_extra": [],
+    "code_blocks": [
+      "i = 0\nwhile i < 5:\n    i += 1\n    if i == 2:\n        continue\n    if i == 4:\n        break\n    print(i, end='')"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "1 2 3 4"
+      },
+      {
+        "key": "B",
+        "text": "1 3 4"
+      },
+      {
+        "key": "C",
+        "text": "1 3"
+      },
+      {
+        "key": "D",
+        "text": "1 2 3"
+      }
+    ],
+    "notes": [],
+    "answer": "C",
+    "explain": "i=1 打印 1；i=2 跳过；i=3 打印 3；i=4 触发 break 终止循环。（注：代码 end='' 实际无空格输出 13，原题选项按空格排版写作 1 3，故选 C。）"
+  },
+  {
+    "id": "c2_q8",
+    "chapter": 2,
+    "num": 8,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下 Python 代码执行后，输出结果是（ ）",
+    "stem_extra": [],
+    "code_blocks": [
+      "for i in range(1, 6):\n    if i == 3:\n        break\n    print(i, end='')"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "1 2"
+      },
+      {
+        "key": "B",
+        "text": "1 2 4 5"
+      },
+      {
+        "key": "C",
+        "text": "1 2 3"
+      },
+      {
+        "key": "D",
+        "text": "1 2 3 4 5"
+      }
+    ],
+    "notes": [],
+    "answer": "A",
+    "explain": "i=1、2 时打印，i=3 时 break 跳出循环。（注：代码 end='' 实际无空格输出 12，原题选项排版写作 1 2，故选 A。）"
+  },
+  {
     "id": "c2_q10",
     "chapter": 2,
     "num": 10,
     "type_cn": "单选题",
     "type": "single",
-    "stem": "",
+    "stem": "以下 Python 代码执行后，输出结果是（ ）",
     "stem_extra": [],
-    "code_blocks": [],
+    "code_blocks": [
+      "for i in range(1, 6):\n    if i % 2 == 0:\n        continue\n    print(i, end=' ')"
+    ],
     "options": [
       {
         "key": "A",
-        "text": "【截图缺失，待补】"
+        "text": "1 2 3 4 5"
       },
       {
         "key": "B",
-        "text": "【截图缺失，待补】"
+        "text": "1 3 5"
       },
       {
         "key": "C",
-        "text": "24"
+        "text": "2 4"
       },
       {
         "key": "D",
-        "text": "12"
+        "text": "1 2"
       }
     ],
-    "notes": [
-      "【截图不完整 · 待回源核对】截图第2章-p5顶部仅见Q10的C项“24”与D项“12”，题干、题号及A、B两项均未入镜；题型按“一.单选题（共13题）”题序暂记，未补写题干。"
-    ],
-    "status": "missing_stem",
-    "answer": "【原题题干及 A/B 项缺失，待补】",
-    "explain": "原文档仅存选项 C（24）和 D（12），题干与代码均未入镜，无法确定答案。"
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "range(1, 6) 为 1~5，遇到偶数执行 continue 跳过，仅输出奇数 1 3 5。"
   },
   {
     "id": "c2_q11",
@@ -1841,6 +2124,87 @@ const QUESTIONS = [
     "inline_code": "count = 0 for i in range(4): for j in range(3): count += 1 print(count)"
   },
   {
+    "id": "c2_q29",
+    "chapter": 2,
+    "num": 29,
+    "type_cn": "填空题",
+    "type": "fill",
+    "status": "complete",
+    "stem": "阅读以下代码，程序输出共有____行。",
+    "stem_extra": [],
+    "code_blocks": [
+      "for i in range(3):\n    for j in range(3):\n        if i == j:\n            break\n        print(i, j)"
+    ],
+    "options": [],
+    "notes": [],
+    "answer": "3",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "3",
+        "accept": [
+          "3",
+          "3行",
+          "三",
+          "三行"
+        ]
+      }
+    ],
+    "explain": "i=0 时 j=0 直接 break（0行）；i=1 输出 1 0（1行）；i=2 输出 2 0、2 1（2行）；共输出 3 行。"
+  },
+  {
+    "id": "c2_q30",
+    "chapter": 2,
+    "num": 30,
+    "type_cn": "填空题",
+    "type": "fill",
+    "status": "complete",
+    "stem": "以下 Python 代码执行后，输出结果是 _______。",
+    "stem_extra": [],
+    "code_blocks": [
+      "for i in range(1, 4):\n    for j in range(1, 4):\n        if i == j:\n            print(i, end='')"
+    ],
+    "options": [],
+    "notes": [],
+    "answer": "123",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "123",
+        "accept": [
+          "123"
+        ]
+      }
+    ],
+    "explain": "内外层均遍历 1~3，仅当 i == j 时无间隔打印 i，依次输出 1、2、3，合为 123。"
+  },
+  {
+    "id": "c2_q31",
+    "chapter": 2,
+    "num": 31,
+    "type_cn": "填空题",
+    "type": "fill",
+    "status": "complete",
+    "stem": "以下 Python 程序的功能是寻找最小的正整数 n，使得 n 的平方大于 50，输出结果为____。",
+    "stem_extra": [],
+    "code_blocks": [
+      "n = 1\nwhile True:\n    if n * n > 50:\n        break\n    n += 1\nprint(n)"
+    ],
+    "options": [],
+    "notes": [],
+    "answer": "8",
+    "blanks": [
+      {
+        "label": "第1空",
+        "ans": "8",
+        "accept": [
+          "8"
+        ]
+      }
+    ],
+    "explain": "7 * 7 = 49 不大于 50，继续加 1 到 8；8 * 8 = 64 > 50 触发 break，输出 8。"
+  },
+  {
     "id": "c2_q32",
     "chapter": 2,
     "num": 32,
@@ -1939,22 +2303,23 @@ const QUESTIONS = [
     "num": 36,
     "type_cn": "分录题",
     "type": "entry",
-    "stem": "",
+    "stem": "水箱注水控制：某工厂水箱注水系统每分钟向水箱注入 5 cm 高的水量。控制系统要求：当液位达到或超过安全上限 30 cm 时立即停止注水，并统计总共注水的次数，最后输出注水次数和最终液位。",
     "stem_extra": [],
     "code_blocks": [
       "level = 0\ncount = 0\nwhile _①_:\n    level = level + 5\n    _②_\nprint(\"注水次数:\", count)\nprint(\"最终液位:\", _③_)"
     ],
     "options": [],
-    "notes": [
-      "【截图不完整 · 待回源核对】截图第2章-p13顶部仅见该题代码后段（自 level = 0 起，含第1–3空），题干、题号与程序前半段在p12→p13翻页接缝处被裁掉，未补写；题型按“四.分录题（共3题）”题序暂记。"
-    ],
-    "status": "partial",
-    "answer": "① 【题干与目标变量缺失，待补】　② count += 1　③ level",
+    "notes": [],
+    "status": "complete",
+    "answer": "① level < 30　② count += 1　③ level",
     "blanks": [
       {
-        "label": "空①（截图缺失）",
-        "ans": null,
-        "accept": []
+        "label": "空①（循环继续条件）",
+        "ans": "level < 30",
+        "accept": [
+          "level < 30",
+          "30 > level"
+        ]
       },
       {
         "label": "空②（注水次数自增）",
@@ -1972,7 +2337,7 @@ const QUESTIONS = [
         ]
       }
     ],
-    "explain": "题干与前半段程序缺失，无法确认第①空的目标液位变量名或常量（通常形如 level < target）；第②空每次注水让计数 count 加 1（count += 1）；第③空打印最终液位变量 level。"
+    "explain": "① 液位达到或超过 30 cm 时停止，说明液位小于 30 cm 时继续注水，循环条件为 level < 30；② 每次注水计数器加 1，写作 count += 1（或 count = count + 1）；③ 最后输出液位变量 level（最终注水 6 次，液位 30）。"
   },
   {
     "id": "c2_q37",
@@ -2026,7 +2391,7 @@ const QUESTIONS = [
     "num": 1,
     "type_cn": "判断题",
     "type": "judge",
-    "stem": "",
+    "stem": "如果函数接收一个列表并在函数内部调用 append 方法，则函数外部的原列表也会发生变化。",
     "stem_extra": [],
     "code_blocks": [],
     "options": [
@@ -2039,12 +2404,10 @@ const QUESTIONS = [
         "text": "错"
       }
     ],
-    "notes": [
-      "【截图不完整 · 待回源核对】仅p2顶部可见选项B“错”；题干、题号及A项均未入镜，题型按题序暂记判断题，未补写。"
-    ],
-    "status": "missing_stem",
-    "answer": "【原题题干缺失，待补】",
-    "explain": "原文档仅见选项 A/B，题干在截图中未入镜，无法作答。"
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "对。列表是可变对象，函数传参传递对象引用，函数内调用 append 会原地修改该列表，外部原列表同步变化。"
   },
   {
     "id": "c3_q2",
@@ -2397,6 +2760,108 @@ const QUESTIONS = [
     "explain": "Python 采用对象引用传递：对可变对象原地修改会影响实参；对不可变对象（或形参重新赋值）不会影响实参。"
   },
   {
+    "id": "c3_q15",
+    "chapter": 3,
+    "num": 15,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下代码的输出结果是：",
+    "stem_extra": [],
+    "code_blocks": [
+      "print(sum([1, 2, 3], 10) + max(4, 5, 6))"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "22"
+      },
+      {
+        "key": "B",
+        "text": "报错"
+      },
+      {
+        "key": "C",
+        "text": "21"
+      },
+      {
+        "key": "D",
+        "text": "16"
+      }
+    ],
+    "notes": [],
+    "answer": "A",
+    "explain": "sum([1, 2, 3], 10) 以 10 为初始值求和得 16，max(4, 5, 6) 得 6，16 + 6 = 22。"
+  },
+  {
+    "id": "c3_q16",
+    "chapter": 3,
+    "num": 16,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下代码的输出结果是：",
+    "stem_extra": [],
+    "code_blocks": [
+      "def f(x, y, z):\n    return x - y * z\nprint(f(z=3, x=10, y=2))"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "16"
+      },
+      {
+        "key": "B",
+        "text": "24"
+      },
+      {
+        "key": "C",
+        "text": "报错"
+      },
+      {
+        "key": "D",
+        "text": "4"
+      }
+    ],
+    "notes": [],
+    "answer": "D",
+    "explain": "关键字传参不受顺序影响，x=10, y=2, z=3，计算 10 - 2 * 3 = 4。"
+  },
+  {
+    "id": "c3_q17",
+    "chapter": 3,
+    "num": 17,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下代码的输出结果是：",
+    "stem_extra": [],
+    "code_blocks": [
+      "def f(a, b=[]):\n    b.append(a)\n    return b\nprint(f(1))\nprint(f(2))"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "[1] [2]"
+      },
+      {
+        "key": "B",
+        "text": "[1] [1, 2]"
+      },
+      {
+        "key": "C",
+        "text": "报错"
+      },
+      {
+        "key": "D",
+        "text": "[1, 2] [1, 2]"
+      }
+    ],
+    "notes": [],
+    "answer": "B",
+    "explain": "默认参数 b=[] 是可变对象，只在函数定义时创建一次并被多次调用共享：第一次 f(1) 返回 [1]，第二次 f(2) 在同一列表上追加返回 [1, 2]。"
+  },
+  {
     "id": "c3_q18",
     "chapter": 3,
     "num": 18,
@@ -2482,23 +2947,89 @@ const QUESTIONS = [
       },
       {
         "key": "B",
-        "text": "【截图缺失，待补】"
+        "text": "[1, 2, 3] [1, 2]"
       },
       {
         "key": "C",
-        "text": "【截图缺失，待补】"
+        "text": "[1, 2] [1, 2, 3]"
       },
       {
         "key": "D",
-        "text": "【截图缺失，待补】"
+        "text": "报错"
       }
     ],
-    "notes": [
-      "【截图不完整 · 待回源核对】截图p7与p8为同一视口，仅拍到A项；B–D项在视口外未拍到，未补写。"
+    "notes": [],
+    "status": "complete",
+    "answer": "A",
+    "explain": "add() 在函数内直接对可变列表 nums 执行 append(3) 并返回该列表本身，因此 nums 和 result 指向同一个修改后的列表 [1, 2, 3]，输出 [1, 2, 3] [1, 2, 3]。"
+  },
+  {
+    "id": "c3_q21",
+    "chapter": 3,
+    "num": 21,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下代码的输出结果是：",
+    "stem_extra": [],
+    "code_blocks": [
+      "def f(a, b, c):\n    return a + b + c\nargs = [1, 2, 3]\nprint(f(*args))"
     ],
-    "status": "partial",
-    "answer": "A（注：B–D 项截图缺失，但由代码运行结果可唯一确定选 A）",
-    "explain": "add() 原地向传入列表 nums 追加 3 并返回该列表本身，因此 nums 和 result 指向同一列表 [1, 2, 3]，输出 [1, 2, 3] [1, 2, 3]。"
+    "options": [
+      {
+        "key": "A",
+        "text": "[1, 2, 3]"
+      },
+      {
+        "key": "B",
+        "text": "6"
+      },
+      {
+        "key": "C",
+        "text": "123"
+      },
+      {
+        "key": "D",
+        "text": "报错"
+      }
+    ],
+    "notes": [],
+    "answer": "B",
+    "explain": "*args 将列表 [1, 2, 3] 解包为位置实参 a=1, b=2, c=3，求和返回 6。"
+  },
+  {
+    "id": "c3_q22",
+    "chapter": 3,
+    "num": 22,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下代码的输出结果是：",
+    "stem_extra": [],
+    "code_blocks": [
+      "def f(a, b=[]):\n    b.append(a)\n    return b\nprint(f(1))\nprint(f(2))"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "[1] [2]"
+      },
+      {
+        "key": "B",
+        "text": "报错"
+      },
+      {
+        "key": "C",
+        "text": "[1] [1, 2]"
+      },
+      {
+        "key": "D",
+        "text": "[1, 2] [1, 2]"
+      }
+    ],
+    "notes": [],
+    "answer": "C",
+    "explain": "默认参数 b=[] 仅在定义时初始化一次，连续调用 f(1) 和 f(2) 共享同一列表，依次输出 [1] 和 [1, 2]。（注：原题截图将两句 print 排在同一行缺换行，按命题原意选 C。）"
   },
   {
     "id": "c3_q23",
@@ -2830,15 +3361,13 @@ const QUESTIONS = [
       },
       {
         "key": "D",
-        "text": "【截图缺失，待补】"
+        "text": "对不可变对象在函数内重新赋值不会影响函数外的变量"
       }
     ],
-    "notes": [
-      "【截图不完整 · 待回源核对】截图p12仅拍到A–C项；D项在p12/p13接缝处未入镜，未补写。"
-    ],
-    "status": "partial",
-    "answer": "AB（注：D 项截图缺失，基于可见 A–C 项判定）",
-    "explain": "A、B 正确；C 错误，Python 统一采用对象引用传递，并不支持由调用者显式切换按值或按引用传递。D 项在原题截图中未入镜。"
+    "notes": [],
+    "status": "complete",
+    "answer": "ABD",
+    "explain": "Python 采用对象引用传递：对可变对象原地修改会影响实参（A、B 正确）；对不可变对象在函数内重新赋值只是重新绑定局部变量，不会影响函数外的变量（D 正确）；Python 不支持按值/按引用显式切换（C 错误）。"
   },
   {
     "id": "c3_q36",
@@ -2930,6 +3459,73 @@ const QUESTIONS = [
     "explain": "按题面公式直接代入形参名：① I_sp = F/(m·g0) 写作 thrust / (mass_flow * g0)（注意括号）；② I = F·t 写作 thrust * burn_time；③ 调用函数 specific_impulse(F, mdot)（g0 使用默认参数 9.81）。"
   },
   {
+    "id": "c3_q38",
+    "chapter": 3,
+    "num": 38,
+    "type_cn": "分录题",
+    "type": "entry",
+    "status": "complete",
+    "stem": "管道流体流态判定：在流体输运工程中，定义雷诺数计算公式：Re = (ρ·v·d)/μ，其中 ρ 为密度、v 为流速、d 为管径、μ 为动力黏度；雷诺数常被用来判别管内流态，分为如下三种情况：Re < 2000 为层流，2000 <= Re < 4000 为过渡流，Re >= 4000 为湍流。下面程序用于判别管内流态情况，请补全程序中三处空缺，使程序输出正确结果。",
+    "stem_extra": [],
+    "code_blocks": [
+      "def reynolds(rho, v, d, mu):\n    \"\"\"计算雷诺数 Re \"\"\"\n    re = _①_\n    return re\n\ndef flow_regime(re):\n    \"\"\"根据雷诺数判定流态\"\"\"\n    if re < 2000:\n        return \"层流\"\n    elif _②_:\n        return \"过渡流\"\n    else:\n        return \"湍流\"\n\nrho, v, d, mu = 998, 1.2, 0.05, 1.002e-3\nRe = reynolds(rho, v, d, mu)\nregime = _③_\nprint(f\"雷诺数 Re = {Re:.0f}\")\nprint(f\"流态判定：{regime}\")"
+    ],
+    "options": [],
+    "notes": [],
+    "answer": "① rho * v * d / mu　② 2000 <= re < 4000　③ flow_regime(Re)",
+    "blanks": [
+      {
+        "label": "空①（计算雷诺数）",
+        "ans": "rho * v * d / mu",
+        "accept": [
+          "rho * v * d / mu",
+          "rho*v*d/mu",
+          "(rho * v * d) / mu",
+          "(rho*v*d)/mu"
+        ]
+      },
+      {
+        "label": "空②（过渡流判定条件）",
+        "ans": "2000 <= re < 4000",
+        "accept": [
+          "2000 <= re < 4000",
+          "re >= 2000 and re < 4000",
+          "re < 4000 and re >= 2000",
+          "re < 4000"
+        ]
+      },
+      {
+        "label": "空③（调用判定函数）",
+        "ans": "flow_regime(Re)",
+        "accept": [
+          "flow_regime(Re)"
+        ]
+      }
+    ],
+    "explain": "① 按公式直接写作 rho * v * d / mu；② 过渡流对应 2000 <= re < 4000（因前一支已排除 < 2000，写 re < 4000 亦等价）；③ 调用 flow_regime(Re) 传入计算结果 Re（运行输出 59760 与 湍流）。"
+  },
+  {
+    "id": "c3_q39",
+    "chapter": 3,
+    "num": 39,
+    "type_cn": "程序题",
+    "type": "code",
+    "status": "complete",
+    "stem": "电阻分压电路的输出校验：某电子设备采用两电阻串联分压电路，把输入电压 Vin 降到 3.3V 供后级芯片使用。分压计算公式如下：Vout = Vin × R2 / (R2 + R1)，要求 Vout 相对 3.3V 的偏差不超过 ±5%。请编写程序完成如下任务要求：",
+    "stem_extra": [
+      "①定义函数 vout(vin, r1, r2): 计算并返回输出电压，结果保留 2 位小数；",
+      "②定义函数 check(vin, r1, r2, target=3.3, tol=0.05): 调用 vout 得到输出电压后，返回三个值：电压值 u、偏差百分比 err=(u - target)/target（保留 2 位小数）、是否合格（True/False）。target 与 tol 为默认参数；",
+      "③主程序读入一行三个数，分别表示 Vin=5.0V，R1=1000Ω，R2=2000Ω，调用 check 并输出结果。"
+    ],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "answer": "见下方最简参考代码",
+    "code": "def vout(vin, r1, r2):\n    return round(vin * r2 / (r2 + r1), 2)\n\ndef check(vin, r1, r2, target=3.3, tol=0.05):\n    u = vout(vin, r1, r2)\n    err = round((u - target) / target, 2)\n    ok = abs((u - target) / target) <= tol\n    return u, err, ok\n\nvin, r1, r2 = map(float, input().split())\nu, err, ok = check(vin, r1, r2)\nprint(u, err, ok)",
+    "sample_io": "示例输入：\n5.0 1000 2000\n示例输出：\n3.33 0.01 True",
+    "explain": "vout 按分压公式计算并用 round(..., 2) 保留两位小数；check 使用默认参数 target=3.3 和 tol=0.05，依次计算输出电压 u、相对偏差 err 与合格标志 ok 并返回三元组；主程序读入三个浮点数调用 check 并打印。"
+  },
+  {
     "id": "c3_q40",
     "chapter": 3,
     "num": 40,
@@ -2963,7 +3559,7 @@ const QUESTIONS = [
     "num": 1,
     "type_cn": "判断题",
     "type": "judge",
-    "stem": "",
+    "stem": "如果子类重写了父类的方法，那么子类对象调用该方法时一定执行父类中的方法。",
     "stem_extra": [],
     "code_blocks": [],
     "options": [
@@ -2976,12 +3572,10 @@ const QUESTIONS = [
         "text": "错"
       }
     ],
-    "notes": [
-      "【截图不完整 · 待回源核对】仅p2顶部可见选项B“错”；题干、题号及A项均未入镜，题型按题序暂记判断题，未补写。"
-    ],
-    "status": "missing_stem",
-    "answer": "【原题题干缺失，待补】",
-    "explain": "原文档仅见选项 A/B，题干未入镜，无法作答。"
+    "notes": [],
+    "status": "complete",
+    "answer": "B",
+    "explain": "错。如果子类重写了父类的方法，通过子类对象调用该方法时会优先执行子类重写后的版本，而不是父类中的方法（除非在子类方法内部显式使用 super() 调用父类方法）。"
   },
   {
     "id": "c4_q2",
@@ -3426,6 +4020,102 @@ const QUESTIONS = [
     "explain": "四项中仅 A 以同一函数 f(x) 分别接收不同类型参数来体现多态思想，B 为变量类型查看，C/D 为属性访问。（注：A 项若实际运行 f('a') 会因 'a'+1 触发 TypeError，原题本意应类似 x + x，此处按原题选项选 A。）"
   },
   {
+    "id": "c4_q18",
+    "chapter": 4,
+    "num": 18,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "在子类中调用父类被重写的方法，下列写法正确的是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "super.method()"
+      },
+      {
+        "key": "B",
+        "text": "super().method()"
+      },
+      {
+        "key": "C",
+        "text": "base->method()"
+      },
+      {
+        "key": "D",
+        "text": "parent.method()"
+      }
+    ],
+    "notes": [],
+    "answer": "B",
+    "explain": "Python 中通过 super() 获取父类代理对象，再调用其方法，正确写法为 super().method()。"
+  },
+  {
+    "id": "c4_q19",
+    "chapter": 4,
+    "num": 19,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "关于 Python 中实例方法的第一个参数 self，下列说法正确的是？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "self 是 Python 关键字，必须命名为 self"
+      },
+      {
+        "key": "B",
+        "text": "self 代表类本身，相当于 cls"
+      },
+      {
+        "key": "C",
+        "text": "self 只能用于静态方法"
+      },
+      {
+        "key": "D",
+        "text": "self 代表当前实例对象，名称可以改变但约定为 self"
+      }
+    ],
+    "notes": [],
+    "answer": "D",
+    "explain": "self 不是 Python 关键字，语法上可以改名，但按规范约定命名为 self，指向调用该方法的当前实例对象。"
+  },
+  {
+    "id": "c4_q20",
+    "chapter": 4,
+    "num": 20,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "在 Python 中，下列哪个语句可以访问对象 obj 的实例属性 x？",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "obj::x"
+      },
+      {
+        "key": "B",
+        "text": "obj#x"
+      },
+      {
+        "key": "C",
+        "text": "obj->x"
+      },
+      {
+        "key": "D",
+        "text": "obj.x"
+      }
+    ],
+    "notes": [],
+    "answer": "D",
+    "explain": "Python 使用点号 . 访问对象的属性与方法，即 obj.x。"
+  },
+  {
     "id": "c4_q21",
     "chapter": 4,
     "num": 21,
@@ -3682,37 +4372,133 @@ const QUESTIONS = [
     "type_cn": "分录题",
     "type": "entry",
     "stem": "光伏逆变器功率校验：某光伏电站的上位机需要监控多台逆变器，所有逆变器都维护一个功率采样序列，并按功率上限判定“是否在线正常”；组串式逆变器（StringInverter）是在其基础上扩展的子类，上限更严格，且要求组串数不少于2路。请补全下面3处代码。",
-    "stem_extra": [
-      "# 创建父类—逆变器类"
-    ],
+    "stem_extra": [],
     "code_blocks": [
-      "class Inverter:\n    limit = 10.0        # 类属性：默认功率上限(kW)\n    def __init__(self, sn):\n        self.sn = sn\n        self.data = []  # 实例属性：功率采样序列\n    def add(self, p):\n        self.data.append(p)"
+      "# 创建父类—逆变器类\nclass Inverter:\n    limit = 10.0        # 类属性：默认功率上限(kW)\n    def __init__(self, sn):\n        self.sn = sn\n        self.data = []  # 实例属性：功率采样序列\n    def add(self, p):\n        self.data.append(p)\n    def peak(self):\n        return max(self.data) if self.data else 0\n    def online(self):\n        return _①_\n\n# 创建子类—组串式逆变器类\nclass StringInverter(Inverter):\n    limit = 8.0         # 子类覆盖类属性\n    def __init__(self, sn, strings):\n        _②_             # 复用父类的初始化工作\n        self.strings = strings\n    def online(self):\n        return _③_\n\n# 创建对象：组串式逆变器a\na = StringInverter(\"SN01\", 3)\na.add(9.0)\nprint(a.online())\nprint(Inverter.limit, StringInverter.limit)"
+    ],
+    "options": [],
+    "notes": [],
+    "status": "complete",
+    "answer": "① self.peak() <= self.limit　② super().__init__(sn)　③ super().online() and self.strings >= 2",
+    "blanks": [
+      {
+        "label": "空①（父类判定在线正常）",
+        "ans": "self.peak() <= self.limit",
+        "accept": [
+          "self.peak() <= self.limit",
+          "self.limit >= self.peak()"
+        ]
+      },
+      {
+        "label": "空②（复用父类初始化）",
+        "ans": "super().__init__(sn)",
+        "accept": [
+          "super().__init__(sn)",
+          "Inverter.__init__(self, sn)"
+        ]
+      },
+      {
+        "label": "空③（子类判定在线正常）",
+        "ans": "super().online() and self.strings >= 2",
+        "accept": [
+          "super().online() and self.strings >= 2",
+          "self.strings >= 2 and super().online()",
+          "self.peak() <= self.limit and self.strings >= 2",
+          "self.strings >= 2 and self.peak() <= self.limit"
+        ]
+      }
+    ],
+    "explain": "① 父类 online() 结合 peak() 与 self.limit 判定功率未超上限：self.peak() <= self.limit（用 self.limit 可让子类自动套用覆盖后的 8.0）；② 子类构造函数用 super().__init__(sn) 复用父类初始化；③ 子类 online() 在父类判定基础上增加组串数不少于 2 路：super().online() and self.strings >= 2（示例中 9.0 > 8.0，故 a.online() 输出 False，第二行输出 10.0 8.0）。"
+  },
+  {
+    "id": "c4_q30",
+    "chapter": 4,
+    "num": 30,
+    "type_cn": "分录题",
+    "type": "entry",
+    "status": "complete",
+    "stem": "电机过载判定：某无人机舵机装配线的上位机需要管理多种电机。所有电机都有名称、额定功率和过载判定能力；舵机（Servo）是在电机基础上扩展的子类，额外记录输出力矩，且过载门限更保守。请补全下面4处代码。",
+    "stem_extra": [],
+    "code_blocks": [
+      "# 创建父类—电机类\nclass Motor:\n    count = 0\n    def __init__(self, name, power):\n        self.name = name\n        self.power = _①_\n        Motor.count += 1\n    def overload(self, k=1.2):\n        return self.power * k > 10\n\n# 创建子类—舵机类\nclass Servo(Motor):\n    def __init__(self, name, power, torque):\n        _②_             # 复用父类的初始化工作\n        self.torque = torque   # 增加新的属性：力矩\n    def overload(self, k=1.5):\n        return _③_      # 沿用父类的判定算法\n\n# 创建一个舵机对象\nm = Servo(\"舵机A\", 5.0, 12)"
     ],
     "options": [],
     "notes": [
-      "【截图不完整 · 待回源核对】截图p9止于 self.data.append(p)（下一行仅露顶部，不可辨认），p10为空白页；截图与原文均止于此，后文未拍到，未补写。"
+      "注：原题干提及“4处代码”，但截图代码止于 m = Servo(\"舵机A\", 5.0, 12)，仅包含 ①②③ 三处空位（均可正常作答）。"
     ],
-    "status": "partial",
-    "answer": "【原题 3 处待填空代码在截图中未拍到，无法确定对应空；下方附最简参考实现】",
+    "answer": "① power　② super().__init__(name, power)　③ super().overload(k)",
     "blanks": [
       {
-        "label": "空①（截图缺失）",
-        "ans": null,
-        "accept": []
+        "label": "空①（保存额定功率）",
+        "ans": "power",
+        "accept": [
+          "power"
+        ]
       },
       {
-        "label": "空②（截图缺失）",
-        "ans": null,
-        "accept": []
+        "label": "空②（复用父类初始化）",
+        "ans": "super().__init__(name, power)",
+        "accept": [
+          "super().__init__(name, power)",
+          "Motor.__init__(self, name, power)",
+          "super(Servo, self).__init__(name, power)"
+        ]
       },
       {
-        "label": "空③（截图缺失）",
-        "ans": null,
-        "accept": []
+        "label": "空③（沿用父类判定算法）",
+        "ans": "super().overload(k)",
+        "accept": [
+          "super().overload(k)",
+          "Motor.overload(self, k)",
+          "super(Servo, self).overload(k)"
+        ]
       }
     ],
-    "code": "# 【仅供参考：原题后半段截图缺失，以下按题意给出最简完整实现】\nclass Inverter:\n    limit = 10.0\n    def __init__(self, sn):\n        self.sn = sn\n        self.data = []\n    def add(self, p):\n        self.data.append(p)\n    def is_normal(self):\n        return bool(self.data) and max(self.data) <= self.limit\n\nclass StringInverter(Inverter):\n    limit = 8.0\n    def __init__(self, sn, strings):\n        super().__init__(sn)\n        self.strings = strings\n    def is_normal(self):\n        return super().is_normal() and self.strings >= 2",
-    "explain": "原题截图止于父类 add() 方法，后文 3 处填空均未入镜，因此无法确定原题挖空位置。上方提供符合题意（子类重写类属性 limit、通过 super().__init__ 复用父类初始化、校验组串数 >= 2）的最简面向对象参考写法，仅供参考。"
+    "explain": "① 将形参 power 赋给实例属性 self.power；② 子类 __init__ 调用 super().__init__(name, power) 复用父类初始化并递增 Motor.count；③ 子类 overload 将更保守的默认系数 k=1.5 传给 super().overload(k) 沿用父类算法判定。"
+  },
+  {
+    "id": "c4_q31",
+    "chapter": 4,
+    "num": 31,
+    "type_cn": "程序题",
+    "type": "code",
+    "status": "complete",
+    "stem": "工业传感器读数转换：某工业现场部署多种传感器，采集到的是原始整数值（raw），需要按各自量程换算成工程量才能显示：温度传感器分辨率 0.1 ℃，工程量 = raw × 0.1；压力传感器分辨率 0.01 MPa 且带 1.0 MPa 零点偏移，工程量 = raw × 0.01 + 1.0。上位机要求用同一个方法 value() 统一取值并打印，不同传感器自动给出本型号的正确工程量。请依据上述背景编写程序完成如下任务：",
+    "stem_extra": [
+      "①定义基类 Sensor，构造方法接收 name、raw 并保存为实例属性；提供方法 value(self)，直接返回 self.raw。",
+      "②定义子类 TempSensor 继承 Sensor，重写 value，按温度换算规则返回工程量。",
+      "③定义子类 PressSensor 继承 Sensor，重写 value，要求先通过 super() 取得父类原始值，再完成换算（不得直接写 self.raw）。",
+      "④用列表 ss 存放对象 TempSensor(\"T1\", 253) 与 PressSensor(\"P1\", 150)；循环遍历 ss 调用 value()，按 名称：数值（保留两位小数） 的格式逐行打印。"
+    ],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "answer": "见下方最简参考代码",
+    "code": "class Sensor:\n    def __init__(self, name, raw):\n        self.name = name\n        self.raw = raw\n\n    def value(self):\n        return self.raw\n\nclass TempSensor(Sensor):\n    def value(self):\n        return self.raw * 0.1\n\nclass PressSensor(Sensor):\n    def value(self):\n        return super().value() * 0.01 + 1.0\n\nss = [TempSensor(\"T1\", 253), PressSensor(\"P1\", 150)]\nfor s in ss:\n    print(f\"{s.name}：{s.value():.2f}\")",
+    "sample_io": "示例输出：\nT1：25.30\nP1：2.50",
+    "explain": "基类 Sensor 提供统一接口 value()；TempSensor 直接重写换算温度；PressSensor 按要求用 super().value() 取得原始值后再完成换算，不直接访问 self.raw；遍历列表统一调用 s.value() 体现多态。"
+  },
+  {
+    "id": "c4_q32",
+    "chapter": 4,
+    "num": 32,
+    "type_cn": "程序题",
+    "type": "code",
+    "status": "complete",
+    "stem": "机房设备异常巡检：某机房运维系统需对设备采样值进行统一的异常判定，但不同设备的判定门限不同：通用设备采样值大于额定值 limit 即异常；储能电池需超过额定值的 1.1 倍才算异常；充电桩超过 limit - 5 即算异常。系统要求用统一的 abnormal(v) 接口处理所有设备，体现多态。请编写程序完成如下任务：",
+    "stem_extra": [
+      "①定义基类 Device，构造方法接收 name、limit 两个参数并保存为实例属性；提供方法 abnormal(self, v)，返回 v > self.limit。",
+      "②定义子类 Battery 继承 Device，重写 abnormal，使门限为 limit * 1.1（要求用 super() 复用父类实现，不重复写比较逻辑）。",
+      "③定义子类 Charger 继承 Device，重写 abnormal，使门限为 limit - 5。",
+      "④创建 Battery(\"电池A\", 100) 与 Charger(\"充电桩A\", 80) 两个对象，用一个列表 devs 存放；给定采样字典 samples = {\"电池A\": 105, \"充电桩A\": 70}，用循环遍历 devs 调用 abnormal，统计并打印异常设备个数。"
+    ],
+    "code_blocks": [],
+    "options": [],
+    "notes": [],
+    "answer": "见下方最简参考代码",
+    "code": "class Device:\n    def __init__(self, name, limit):\n        self.name = name\n        self.limit = limit\n\n    def abnormal(self, v):\n        return v > self.limit\n\nclass Battery(Device):\n    def abnormal(self, v):\n        return super().abnormal(v / 1.1)\n\nclass Charger(Device):\n    def abnormal(self, v):\n        return v > self.limit - 5\n\ndevs = [Battery(\"电池A\", 100), Charger(\"充电桩A\", 80)]\nsamples = {\"电池A\": 105, \"充电桩A\": 70}\ncnt = 0\nfor d in devs:\n    if d.abnormal(samples[d.name]):\n        cnt += 1\nprint(cnt)",
+    "sample_io": "示例输出：\n0",
+    "explain": "Battery.abnormal 利用数学等价 v > limit * 1.1 ⇔ v / 1.1 > limit，调用 super().abnormal(v / 1.1) 复用父类比较逻辑且无副作用；Charger.abnormal 直接判断 v > self.limit - 5；给定样本 105 <= 110 且 70 <= 75，均正常，输出 0。"
   }
 ];
 
@@ -3832,6 +4618,8 @@ function rebuildFilter(keepId = null) {
 function updateCounts() {
   document.getElementById("wrongCount").textContent = Object.keys(state.wrong).length;
   document.getElementById("favCount").textContent = Object.keys(state.favs).length;
+  const missingEl = document.getElementById("missingCount");
+  if (missingEl) missingEl.textContent = QUESTIONS.filter(q => q.status === "missing_stem").length;
 
   const list = ui.filtered;
   let done = 0, right = 0;
