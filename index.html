@@ -1720,6 +1720,40 @@ const QUESTIONS = [
     "explain": "i=1、2 时打印，i=3 时 break 跳出循环。（注：代码 end='' 实际无空格输出 12，原题选项排版写作 1 2，故选 A。）"
   },
   {
+    "id": "c2_q9",
+    "chapter": 2,
+    "num": 9,
+    "type_cn": "单选题",
+    "type": "single",
+    "status": "complete",
+    "stem": "以下 Python 代码执行后，输出结果是（ ）",
+    "stem_extra": [],
+    "code_blocks": [
+      "for i in range(1, 4):\n    for j in range(1, 4):\n        if i == j:\n            print(i, end=' ')"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "1 2 3 1 2 3"
+      },
+      {
+        "key": "B",
+        "text": "1 2 3"
+      },
+      {
+        "key": "C",
+        "text": "3 2 1"
+      },
+      {
+        "key": "D",
+        "text": "1 1 1"
+      }
+    ],
+    "notes": [],
+    "answer": "B",
+    "explain": "内外层循环均遍历 1、2、3，只有当 i == j 时打印 i，因此依次以空格分隔输出 1 2 3。"
+  },
+  {
     "id": "c2_q10",
     "chapter": 2,
     "num": 10,
@@ -1973,6 +2007,104 @@ const QUESTIONS = [
     "status": "complete",
     "answer": "B",
     "explain": "错。在嵌套循环中，break 默认只能跳出它所在的当前最内层循环，不会终止外层循环。"
+  },
+  {
+    "id": "c2_q19",
+    "chapter": 2,
+    "num": 19,
+    "type_cn": "判断题",
+    "type": "judge",
+    "status": "complete",
+    "stem": "在 Python 中，`while` 循环的条件表达式如果始终为真，则循环会无限执行，除非循环体中有 `break` 语句或程序被强制终止。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "answer": "A",
+    "explain": "对。当 while 条件恒为 True 时构成死循环，需依靠循环体内的 break（或 return/异常）以及外部强制终止才能结束。"
+  },
+  {
+    "id": "c2_q20",
+    "chapter": 2,
+    "num": 20,
+    "type_cn": "判断题",
+    "type": "judge",
+    "status": "complete",
+    "stem": "在嵌套循环中，内层循环执行 `continue` 语句时，会跳过内层循环本次的剩余语句，并继续执行内层循环的下一次迭代。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "answer": "A",
+    "explain": "对。continue 只作用于当前所在的最内层循环，跳过本轮循环体剩余代码并直接进入该层下一次迭代。"
+  },
+  {
+    "id": "c2_q21",
+    "chapter": 2,
+    "num": 21,
+    "type_cn": "判断题",
+    "type": "judge",
+    "status": "complete",
+    "stem": "以下代码段执行后，输出结果为 1 3 5：",
+    "stem_extra": [],
+    "code_blocks": [
+      "for i in range(1, 6):\n    if i % 2 == 0:\n        continue\n    print(i, end=' ')"
+    ],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "answer": "A",
+    "explain": "对。range(1, 6) 为 1~5，遇偶数执行 continue 跳过，以空格分隔打印奇数 1 3 5。"
+  },
+  {
+    "id": "c2_q22",
+    "chapter": 2,
+    "num": 22,
+    "type_cn": "判断题",
+    "type": "judge",
+    "status": "complete",
+    "stem": "在 Python 中，`if` 语句的条件表达式可以是一个非布尔类型的值，例如整数或字符串，此时会按照真值测试规则进行判断。",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "对"
+      },
+      {
+        "key": "B",
+        "text": "错"
+      }
+    ],
+    "notes": [],
+    "answer": "A",
+    "explain": "对。Python 会对非布尔对象执行真值测试（如 0、空字符串 ''、空列表 []、None 视为 False，非零数值与非空容器视为 True）。"
   },
   {
     "id": "c2_q23",
@@ -2296,6 +2428,50 @@ const QUESTIONS = [
       }
     ],
     "explain": "① 当前采样温度 data[i] 超过阈值 limit 时记为超限；② 若 first 仍为初始值 -1，说明是第一次超限；③ 记录当前从 0 开始的索引 i。"
+  },
+  {
+    "id": "c2_q35",
+    "chapter": 2,
+    "num": 35,
+    "type_cn": "分录题",
+    "type": "entry",
+    "status": "complete",
+    "stem": "电机温控采样中的无效数据剔除与超限急停：某电机试验台按固定周期采集绕组温度（单位：℃）。采样模块在传感器掉线时会写入哨兵值 -1，此类数据不参与统计，应直接跳过；一旦发现温度超过报警阈值 80，系统必须立即停止后续采样循环并置位报警标志。请结合上述问题描述补全下面程序中的3个空格。",
+    "stem_extra": [],
+    "code_blocks": [
+      "data = [65, 72, -1, 85, 90, 78]\nlimit, valid, alarm = 80, 0, False\nfor t in data:\n    if _①_:\n        continue\n    valid += 1\n    if t > limit:\n        alarm = True\n        _②_\nprint(\"有效样本数:\", valid, \"|\", \"报警\" if _③_ else \"正常\")"
+    ],
+    "options": [],
+    "notes": [],
+    "answer": "① t == -1　② break　③ alarm",
+    "blanks": [
+      {
+        "label": "空①（跳过掉线哨兵值）",
+        "ans": "t == -1",
+        "accept": [
+          "t == -1",
+          "-1 == t",
+          "t < 0"
+        ]
+      },
+      {
+        "label": "空②（超限立即终止循环）",
+        "ans": "break",
+        "accept": [
+          "break"
+        ]
+      },
+      {
+        "label": "空③（判断是否报警）",
+        "ans": "alarm",
+        "accept": [
+          "alarm",
+          "alarm == True",
+          "alarm is True"
+        ]
+      }
+    ],
+    "explain": "① 检测到哨兵值 t == -1 时执行 continue 跳过不计数；② 温度超过阈值 80 后置位 alarm = True 并执行 break 立即急停退出循环；③ 条件表达式根据标志 alarm 输出“报警”或“正常”（示例运行输出：有效样本数: 3 | 报警）。"
   },
   {
     "id": "c2_q36",
@@ -3370,45 +3546,82 @@ const QUESTIONS = [
     "explain": "Python 采用对象引用传递：对可变对象原地修改会影响实参（A、B 正确）；对不可变对象在函数内重新赋值只是重新绑定局部变量，不会影响函数外的变量（D 正确）；Python 不支持按值/按引用显式切换（C 错误）。"
   },
   {
+    "id": "c3_q35",
+    "chapter": 3,
+    "num": 35,
+    "type_cn": "多选题",
+    "type": "multi",
+    "status": "complete",
+    "stem": "以下关于 Python 函数调用中实参传递的说法，正确的有：",
+    "stem_extra": [],
+    "code_blocks": [],
+    "options": [
+      {
+        "key": "A",
+        "text": "位置实参可以出现在关键字实参之后"
+      },
+      {
+        "key": "B",
+        "text": "同一个形参不能同时被位置实参和关键字实参赋值"
+      },
+      {
+        "key": "C",
+        "text": "关键字实参按参数名绑定到形参"
+      },
+      {
+        "key": "D",
+        "text": "位置实参按顺序依次绑定到形参"
+      }
+    ],
+    "notes": [],
+    "answer": "BCD",
+    "explain": "B、C、D 均正确；A 错误，函数调用中位置实参必须出现在关键字实参之前，否则触发 SyntaxError。"
+  },
+  {
     "id": "c3_q36",
     "chapter": 3,
     "num": 36,
-    "type_cn": "填空题",
-    "type": "fill",
-    "stem": "",
-    "stem_extra": [
-      "d1, d2, n1 = 100, 250, 1450"
-    ],
+    "type_cn": "分录题",
+    "type": "entry",
+    "stem": "在机械传动设计中，皮带传动满足关系：d1*n1=d2*n2，其中d为带轮直径，n为转速，且将 d2/d1 定义为传动比。某设备主动轮直径d1、转速n1，从动轮直径d2，下面程序用于计算传动比与从动轮转速，请补全程序中 (1)(2)(3) 三处空缺，使程序输出正确结果。",
+    "stem_extra": [],
     "code_blocks": [
-      "def transmission_ratio(d1, d2=250):\n    \"\"\"计算传动比 i = d2 / d1\"\"\"\n    i = ____\n    return i\n\nd1, d2, n1 = 100, 250, 1450\nn2 = ____\nprint(f\"传动比 i = {transmission_ratio(d1, d2):.2f}\")\nprint(f\"从动轮转速 n2 = {n2:.1f} r/min\")"
+      "def driven_speed(d1, d2, n1=1450):\n    \"\"\"由主动轮参数推算从动轮转速\"\"\"\n    n2 = _①_\n    return n2\n\ndef transmission_ratio(d1, d2=250):\n    \"\"\"计算传动比 i = d2 / d1\"\"\"\n    i = _②_\n    return i\n\nd1, d2, n1 = 100, 250, 1450\nn2 = _③_\nprint(f\"传动比 i = {transmission_ratio(d1, d2):.2f}\")\nprint(f\"从动轮转速 n2 = {n2:.1f} r/min\")"
     ],
     "options": [],
-    "notes": [
-      "【截图不完整 · 待回源核对】仅p13顶部可见代码后段（自 def transmission_ratio 起，含第2、3空）；题干、题号、题型及前段（含第1空）未入镜，按可见代码与三处答题区暂记填空题。"
-    ],
-    "status": "partial",
-    "answer": "可见两空：d2 / d1；n1 / transmission_ratio(d1, d2)（注：原题前段及第1空截图缺失）",
+    "notes": [],
+    "status": "complete",
+    "answer": "① d1 * n1 / d2　② d2 / d1　③ driven_speed(d1, d2, n1)",
     "blanks": [
       {
-        "label": "可见第1空（传动比 i）",
-        "ans": "d2 / d1",
+        "label": "空①（推算从动轮转速）",
+        "ans": "d1 * n1 / d2",
         "accept": [
-          "d2 / d1",
-          "d2/d1"
+          "d1 * n1 / d2",
+          "(d1 * n1) / d2",
+          "n1 * d1 / d2",
+          "(n1 * d1) / d2",
+          "n1 / (d2 / d1)"
         ]
       },
       {
-        "label": "可见第2空（从动轮转速 n2）",
-        "ans": "n1 / transmission_ratio(d1, d2)",
+        "label": "空②（计算传动比）",
+        "ans": "d2 / d1",
         "accept": [
-          "n1 / transmission_ratio(d1, d2)",
-          "n1/transmission_ratio(d1,d2)",
-          "n1 / transmission_ratio(d1)",
-          "n1/transmission_ratio(d1)"
+          "d2 / d1"
+        ]
+      },
+      {
+        "label": "空③（调用函数计算从动轮转速）",
+        "ans": "driven_speed(d1, d2, n1)",
+        "accept": [
+          "driven_speed(d1, d2, n1)",
+          "driven_speed(d1, d2)",
+          "n1 / transmission_ratio(d1, d2)"
         ]
       }
     ],
-    "explain": "注释已标明传动比 i = d2 / d1；由机械传动关系 i = n1 / n2 可得从动轮转速 n2 = n1 / i = n1 / transmission_ratio(d1, d2)（得 i=2.50, n2=580.0 r/min）。原题前段缺失一空待回源核对。"
+    "explain": "① 由 d1*n1 = d2*n2 得从动轮转速 n2 = d1 * n1 / d2；② 传动比 i = d2 / d1；③ 调用函数 driven_speed(d1, d2, n1) 计算从动轮转速（亦可用默认参数 driven_speed(d1, d2)），运行输出传动比 i = 2.50、从动轮转速 n2 = 580.0 r/min。"
   },
   {
     "id": "c3_q37",
